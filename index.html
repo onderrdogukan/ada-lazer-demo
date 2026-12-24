@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ada Lazer Metal — B2B Profil & Fire Portalı</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --header-bg: #0f172a;
+      --navy: #0f172a;
+      --steel: #475569;
+      --muted: #64748b;
+      --border: #d8e0ea;
+      --border-soft: #e9eef5;
+      --accent: #0369a1;
+      --accent-hover: #075985;
+      --accent-soft: #e0f2fe;
+      --ok-text: #15803d;
+      --ok-bg: #f0fdf4;
+      --ok-border: #bbf7d0;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .topbar {
+      background: var(--header-bg);
+      color: #fff;
+      border-radius: 12px;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.18);
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .topbar p {
+      margin: 3px 0 0;
+      color: #94a3b8;
+      font-size: 0.85rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .control-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 230px;
+    }
+
+    .control-box label {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--steel);
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      background: var(--surface);
+      color: var(--navy);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.14);
+    }
+
+    input.is-invalid {
+      border-color: var(--danger);
+      background: #fffafb;
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
+    }
+
+    input.is-invalid:focus {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.18);
+    }
+
+    input[type="file"] {
+      padding: 7px 10px;
+      height: auto;
+      font-size: 0.84rem;
+      background: var(--surface-alt);
+    }
+
+    .ng-like-select {
+      position: relative;
+      width: 100%;
+      font-size: 0.88rem;
+    }
+
+    .ng-like-trigger {
+      width: 100%;
+      min-height: 38px;
+      padding: 7px 32px 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 0.86rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .ng-like-trigger.is-placeholder .ng-like-label {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .topbar .ng-like-trigger {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+
+    .topbar .ng-like-trigger:hover {
+      background: #263449;
+      border-color: #475569;
+    }
+
+    .topbar .ng-like-arrow {
+      color: #94a3b8;
+    }
+
+    .ng-like-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ng-like-select.open .ng-like-trigger {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.18);
+    }
+
+    .ng-like-arrow {
+      position: absolute;
+      right: 10px;
+      width: 15px;
+      height: 15px;
+      color: var(--muted);
+      transition: transform 0.15s ease;
+      pointer-events: none;
+    }
+
+    .ng-like-select.open .ng-like-arrow {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+
+    .ng-like-dropdown {
+      position: absolute;
+      top: calc(100% + 5px);
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.22);
+      z-index: 95;
+      display: none;
+      overflow: hidden;
+    }
+
+    .ng-like-select.open .ng-like-dropdown {
+      display: block;
+    }
+
+    .ng-like-search {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--border-soft);
+      border-radius: 0;
+      min-height: 36px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      background: var(--surface-alt);
+    }
+
+    .ng-like-search:focus {
+      box-shadow: none;
+      outline: none;
+      background: #fff;
+    }
+
+    .ng-like-options {
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+
+    .ng-like-option {
+      padding: 7px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--navy);
+      font-size: 0.85rem;
+    }
+
+    .ng-like-option:hover,
+    .ng-like-option.active {
+      background: var(--surface-alt);
+    }
+
+    .ng-like-option.selected {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .ng-like-empty {
+      padding: 12px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f1f5f9;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .btn:hover {
+      background: #334155;
+      border-color: #475569;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: #991b1b;
+      border-color: #991b1b;
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--steel);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-alt);
+      color: var(--navy);
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-sm {
+      height: 29px;
+      padding: 0 10px;
+      font-size: 0.77rem;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--steel);
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.12s ease;
+    }
+
+    .btn-sm.edit:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #bae6fd;
+    }
+
+    .btn-sm.danger:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    .kpi-card.accent {
+      border-top-color: var(--accent);
+    }
+
+    .kpi-card.warn {
+      border-top-color: #d97706;
+    }
+
+    .kpi-card.danger {
+      border-top-color: #dc2626;
+    }
+
+    .kpi-title {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+      color: var(--navy);
+    }
+
+    .kpi-sub {
+      font-size: 0.81rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--steel);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .tab-btn:hover {
+      background: #e2e8f0;
+      color: var(--navy);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      border-color: var(--border);
+      box-shadow: 0 2px 4px -1px rgba(15, 23, 42, 0.08);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      box-shadow: 0 3px 10px -3px rgba(15, 23, 42, 0.07);
+    }
+
+    .panel-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-width: 240px;
+      flex: 1;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 10px;
+      width: 15px;
+      height: 15px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-wrap input {
+      min-height: 36px;
+      padding: 6px 30px 6px 33px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.85rem;
+    }
+
+    .search-wrap input:focus {
+      background: var(--surface);
+      border-color: var(--accent);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: #e2e8f0;
+      color: var(--steel);
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .search-wrap.has-value .search-clear {
+      display: flex;
+    }
+
+    .filter-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      background: #e2e8f0;
+      border-radius: 8px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--steel);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      color: var(--navy);
+    }
+
+    .pill-btn.active {
+      background: var(--surface);
+      color: var(--navy);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+    }
+
+    .dot-ok {
+      background: #16a34a;
+    }
+
+    .dot-low {
+      background: #d97706;
+    }
+
+    .dot-crit {
+      background: #dc2626;
+    }
+
+    .pill-count {
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--steel);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill-btn.active .pill-count {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      min-width: 1180px;
+      border-collapse: collapse;
+    }
+
+    th {
+      background: #e2e8f0;
+      color: #1e293b;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: left;
+      padding: 12px 15px;
+      white-space: nowrap;
+      font-weight: 700;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    th.col-center,
+    td.col-center {
+      text-align: center;
+    }
+
+    td {
+      padding: 14px 15px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: middle;
+      font-size: 0.88rem;
+      color: var(--navy);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      white-space: nowrap;
+      color: var(--navy) !important;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .badge-low {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: var(--warn-border);
+    }
+
+    .badge-crit {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .chip-list {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      width: fit-content;
+      max-width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.78rem;
+      background: var(--surface-alt);
+    }
+
+    .cad-tag {
+      font-weight: 700;
+      font-size: 0.65rem;
+      padding: 2px 5px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      background: var(--surface);
+      color: var(--steel);
+      border: 1px solid var(--border);
+    }
+
+    .cad-link {
+      color: var(--navy);
+      font-weight: 600;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 145px;
+    }
+
+    .cad-link:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .cad-add-btn {
+      margin-top: 4px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .cad-add-btn:hover {
+      text-decoration: underline;
+    }
+
+    /* Modallar */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.35);
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 92vh;
+    }
+
+    .modal.modal-sm {
+      max-width: 420px;
+    }
+
+    .modal-head {
+      background: var(--header-bg);
+      color: #fff;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-head.danger {
+      background: #7f1d1d;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #cbd5e1;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-section {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .modal-section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .modal-foot {
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      padding: 14px 22px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .confirm-content {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .confirm-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .confirm-text {
+      font-size: 0.9rem;
+      color: var(--steel);
+      line-height: 1.5;
+    }
+
+    .confirm-text strong {
+      color: var(--navy);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .dim-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .no-mb {
+      margin-bottom: 0;
+    }
+
+    .calc-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 0.85rem;
+    }
+
+    .calc-box.warn {
+      border-color: var(--danger-border);
+      border-left-color: var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .calc-note {
+      font-size: 0.79rem;
+      color: var(--steel);
+      margin-top: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.95);
+      background: var(--surface);
+      color: var(--navy);
+      border: 1px solid var(--border);
+      padding: 18px 26px;
+      border-radius: 14px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      z-index: 120;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      min-width: 240px;
+      text-align: center;
+      box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .toast-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+
+    .toast.error .toast-icon {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    @media (max-width: 640px) {
+
+      .form-grid,
+      .dim-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .search-wrap {
+        width: 100%;
+        min-width: 100%;
+      }
+
+      .filter-pills {
+        width: 100%;
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1>Ada Lazer Metal — Fason Profil, Fire & Çizim Portalı</h1>
+        <p>Sac stokları ve iç maliyetler müşteri görünümüne kapalıdır.</p>
+      </div>
+      <div class="controls">
+        <div class="control-box">
+          <label for="companySelect">Firma Seçimi</label>
+          <select id="companySelect" onchange="render()"></select>
+        </div>
+        <button type="button" class="btn" onclick="openModal('companyModal')">+ Firma Ekle</button>
+        <button type="button" class="btn" onclick="openProfileModal()">+ Profil Ekle</button>
+        <button type="button" class="btn btn-primary" onclick="openCutModal()">+ Kesim & Çizim</button>
+        <button type="button" class="btn" onclick="exportCSV()">CSV</button>
+      </div>
+    </header>
+
+    <section class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-title">Gönderilen</div>
+        <div class="kpi-value" id="kpiSent">0 Boy</div>
+        <div class="kpi-sub" id="kpiSentM">0 m</div>
+      </div>
+      <div class="kpi-card accent">
+        <div class="kpi-title">Kesilen</div>
+        <div class="kpi-value" id="kpiCut">0 Boy</div>
+        <div class="kpi-sub" id="kpiCutM">0 m</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-title">Kalan</div>
+        <div class="kpi-value" id="kpiLeft">0 Boy</div>
+        <div class="kpi-sub">Hazır bakiye</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Çıkan Ürün</div>
+        <div class="kpi-value" id="kpiProd">0 Adet</div>
+        <div class="kpi-sub">Toplam mamul</div>
+      </div>
+      <div class="kpi-card danger">
+        <div class="kpi-title">Toplam Fire</div>
+        <div class="kpi-value" id="kpiScrap">0.00 m</div>
+        <div class="kpi-sub" id="kpiScrapPct">%0.0</div>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabProfilesBtn" onclick="switchTab('profiles')">Profil
+        Kalemleri</button>
+      <button type="button" class="tab-btn" id="tabLogsBtn" onclick="switchTab('logs')">Kesim Geçmişi</button>
+    </div>
+
+    <section class="panel" id="profilesPanel">
+      <div class="panel-header">
+        <h2>Profil Kalemleri <span id="recordInfo"
+            style="color:var(--muted);font-weight:500;font-size:0.88rem;margin-left:6px;"></span></h2>
+        <div class="toolbar">
+          <div class="search-wrap" id="searchWrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="searchInput" placeholder="Profil veya kod ara..." oninput="onSearchInput()" />
+            <button type="button" class="search-clear" id="searchClear" title="Temizle"
+              onclick="clearSearch()">×</button>
+          </div>
+
+          <div class="filter-pills" role="group" aria-label="Durum Filtresi">
+            <button type="button" class="pill-btn active" data-status="all" onclick="setStatusFilter('all')">
+              Tümü <span class="pill-count" id="cntAll">0</span>
+            </button>
+            <button type="button" class="pill-btn" data-status="ok" onclick="setStatusFilter('ok')">
+              <span class="pill-dot dot-ok"></span> Yeterli <span class="pill-count" id="cntOk">0</span>
+            </button>
+            <button type="button" class="pill-btn" data-status="low" onclick="setStatusFilter('low')">
+              <span class="pill-dot dot-low"></span> Kritik <span class="pill-count" id="cntLow">0</span>
+            </button>
+            <button type="button" class="pill-btn" data-status="crit" onclick="setStatusFilter('crit')">
+              <span class="pill-dot dot-crit"></span> Tükendi <span class="pill-count" id="cntCrit">0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Profil Cinsi & Ölçü</th>
+              <th>Boy</th>
+              <th>Gönderilen</th>
+              <th>Kesilen</th>
+              <th>Kalan</th>
+              <th>Alınan Ürünler</th>
+              <th>Fire</th>
+              <th>AutoCAD / SolidWorks</th>
+              <th>Durum</th>
+              <th class="col-center">İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="rowsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="logsPanel" style="display:none;">
+      <div class="panel-header">
+        <h2>Kesim Geçmişi</h2>
+        <span id="logInfo" style="color:var(--muted);font-size:0.86rem;"></span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Tarih</th>
+              <th>Profil</th>
+              <th>Ürün Adı</th>
+              <th>Adet</th>
+              <th>Parça / Kerf</th>
+              <th>Harcanan Boy</th>
+              <th>Fire</th>
+              <th>Çizim</th>
+            </tr>
+          </thead>
+          <tbody id="logsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <input id="quickCadInput" type="file" accept=".dwg,.dxf,.sldprt,.sldasm,.slddrw,.step,.stp" style="display:none"
+    onchange="handleQuickCad(event)" />
+
+  <!-- Firma Ekle Modalı -->
+  <div class="modal-backdrop" id="companyModal" onclick="backdropClose(event, 'companyModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Yeni Firma Ekle</h3>
+        <button type="button" class="modal-close" onclick="closeModal('companyModal')" aria-label="Kapat">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-section">
+          <div class="field no-mb">
+            <label for="compName">Firma Adı</label>
+            <input id="compName" type="text" placeholder="Örn: Anadolu Çelik Ltd." />
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('companyModal')">İptal</button>
+        <button type="button" class="btn btn-primary" onclick="addCompany()">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Yeni Profil Kalemi Modalı -->
+  <div class="modal-backdrop" id="profileModal" onclick="backdropClose(event, 'profileModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Yeni Profil Kalemi</h3>
+        <button type="button" class="modal-close" onclick="closeModal('profileModal')" aria-label="Kapat">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-section">
+          <div class="modal-section-title">
+            <span class="step-badge">1</span> Profil Cinsi & Ölçü
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="pType">Profil Cinsi</label>
+              <select id="pType" onchange="updateProfileDimFields()">
+                <option value="Kutu Profil">Kutu Profil</option>
+                <option value="Boru Profil">Boru Profil</option>
+                <option value="Sigma Profil">Sigma Profil</option>
+                <option value="Lama Demir">Lama Demir</option>
+                <option value="Köşebent">Köşebent</option>
+                <option value="NPU">NPU</option>
+                <option value="NPI">NPI</option>
+                <option value="IPE">IPE</option>
+                <option value="HEA">HEA</option>
+                <option value="HEB">HEB</option>
+                <option value="Sac">Sac</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pMat">Malzeme / Kalite (Opsiyonel)</label>
+              <select id="pMat" onchange="updateProfilePreview()">
+                <option value="">Belirtilmedi</option>
+                <option value="DKP">DKP</option>
+                <option value="Siyah">Siyah</option>
+                <option value="Galvaniz">Galvaniz</option>
+                <option value="Paslanmaz 304">Paslanmaz 304</option>
+                <option value="Paslanmaz 316">Paslanmaz 316</option>
+                <option value="Alüminyum">Alüminyum</option>
+              </select>
+            </div>
+            <div class="full dim-grid">
+              <div class="field no-mb" id="dim1Wrap">
+                <label for="pDim1" id="dim1Label">Genişlik (mm)</label>
+                <input id="pDim1" type="number" step="0.1" value="80" oninput="updateProfilePreview()" />
+              </div>
+              <div class="field no-mb" id="dim2Wrap">
+                <label for="pDim2" id="dim2Label">Yükseklik (mm)</label>
+                <input id="pDim2" type="number" step="0.1" value="40" oninput="updateProfilePreview()" />
+              </div>
+              <div class="field no-mb" id="dim3Wrap">
+                <label for="pDim3" id="dim3Label">Et Kalınlığı (mm)</label>
+                <input id="pDim3" type="number" step="0.1" value="3" oninput="updateProfilePreview()" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-section-title">
+            <span class="step-badge">2</span> Boy & Stok Bilgileri
+          </div>
+          <div class="form-grid">
+            <div class="field no-mb">
+              <label for="pLen">Boy Uzunluğu (m)</label>
+              <input id="pLen" type="number" step="0.1" value="6" oninput="updateProfilePreview()" />
+            </div>
+            <div class="field no-mb">
+              <label for="pSent">Gönderilen Boy</label>
+              <input id="pSent" type="number" step="1" value="50" oninput="updateProfilePreview()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="calc-box" id="profileSpecPreview">Oluşturulacak Kayıt: <strong>Kutu Profil 80×40×3 mm</strong></div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('profileModal')">İptal</button>
+        <button type="button" class="btn btn-primary" id="saveProfileBtn" onclick="addProfile()">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profil Düzenleme Modalı -->
+  <div class="modal-backdrop" id="editProfileModal" onclick="backdropClose(event, 'editProfileModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Profil Kalemini Düzenle</h3>
+        <button type="button" class="modal-close" onclick="closeModal('editProfileModal')" aria-label="Kapat">×</button>
+      </div>
+
+      <div class="modal-body">
+        <input type="hidden" id="epId" />
+
+        <div class="modal-section">
+          <div class="modal-section-title">
+            <span class="step-badge">1</span> Profil Cinsi & Ölçü
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="epType">Profil Cinsi</label>
+              <select id="epType" onchange="updateEditDimFields()"></select>
+            </div>
+            <div class="field">
+              <label for="epMat">Malzeme / Kalite (Opsiyonel)</label>
+              <select id="epMat" onchange="previewEditProfile()"></select>
+            </div>
+            <div class="full dim-grid">
+              <div class="field no-mb" id="epDim1Wrap">
+                <label for="epDim1" id="epDim1Label">Genişlik (mm)</label>
+                <input id="epDim1" type="number" step="0.1" oninput="previewEditProfile()" />
+              </div>
+              <div class="field no-mb" id="epDim2Wrap">
+                <label for="epDim2" id="epDim2Label">Yükseklik (mm)</label>
+                <input id="epDim2" type="number" step="0.1" oninput="previewEditProfile()" />
+              </div>
+              <div class="field no-mb" id="epDim3Wrap">
+                <label for="epDim3" id="epDim3Label">Et Kalınlığı (mm)</label>
+                <input id="epDim3" type="number" step="0.1" oninput="previewEditProfile()" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-section-title">
+            <span class="step-badge">2</span> Boy, Stok & Fire Bilgileri
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="epLen">Boy Uzunluğu (m)</label>
+              <input id="epLen" type="number" step="0.1" oninput="previewEditProfile()" />
+            </div>
+            <div class="field">
+              <label for="epSent">Gönderilen Boy</label>
+              <input id="epSent" type="number" step="1" oninput="previewEditProfile()" />
+            </div>
+            <div class="field no-mb">
+              <label for="epCut">Kesilen Boy</label>
+              <input id="epCut" type="number" step="1" oninput="previewEditProfile()" />
+            </div>
+            <div class="field no-mb">
+              <label for="epScrap">Toplam Fire (m)</label>
+              <input id="epScrap" type="number" step="0.01" oninput="previewEditProfile()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="calc-box" id="editPreview"></div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('editProfileModal')">İptal</button>
+        <button type="button" class="btn btn-primary" id="saveEditProfileBtn"
+          onclick="saveEditProfile()">Güncelle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kesim & Çizim Modalı -->
+  <div class="modal-backdrop" id="cutModal" onclick="backdropClose(event, 'cutModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Çizim / Ölçüye Göre Kesim & Fire Hesabı</h3>
+        <button type="button" class="modal-close" onclick="closeModal('cutModal')" aria-label="Kapat">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-section">
+          <div class="modal-section-title">
+            <span class="step-badge">1</span> Profil & Çizim Dosyası
+          </div>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="cItem">Profil Kalemi</label>
+              <select id="cItem" onchange="calcScrapPreview()"></select>
+            </div>
+            <div class="field full no-mb">
+              <label for="cCad">Çizim Dosyası (.dxf otomatik ölçer; .dwg, .sldprt, .step eklenir)</label>
+              <input id="cCad" type="file" accept=".dwg,.dxf,.sldprt,.sldasm,.slddrw,.step,.stp"
+                onchange="handleModalCad(event)" />
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-section-title">
+            <span class="step-badge">2</span> Ürün & Kesim Ölçüleri
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="cProdName">Ürün Adı</label>
+              <input id="cProdName" type="text" placeholder="Örn: Masa Ayağı" />
+            </div>
+            <div class="field">
+              <label for="cQty">Alınan Ürün Adedi</label>
+              <input id="cQty" type="number" step="1" value="20" oninput="calcScrapPreview()" />
+            </div>
+            <div class="field no-mb">
+              <label for="cPartMm">Parça Boyu (mm)</label>
+              <input id="cPartMm" type="number" step="0.1" value="720" oninput="calcScrapPreview()" />
+            </div>
+            <div class="field no-mb">
+              <label for="cKerfMm">Kesim / Kerf Payı (mm)</label>
+              <input id="cKerfMm" type="number" step="0.5" value="3" oninput="calcScrapPreview()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="calc-box" id="scrapPreview">Boy Başı: 0 adet • Gerekli: 0 boy • Fire: 0.00 m</div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('cutModal')">İptal</button>
+        <button type="button" class="btn btn-primary" id="saveCutBtn" onclick="saveCut()">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Silme Onay Modalı -->
+  <div class="modal-backdrop" id="deleteModal" onclick="backdropClose(event, 'deleteModal')">
+    <div class="modal modal-sm">
+      <div class="modal-head danger">
+        <h3>Profil Kalemini Sil</h3>
+        <button type="button" class="modal-close" onclick="closeModal('deleteModal')" aria-label="Kapat">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="confirm-content">
+          <div class="confirm-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+          </div>
+          <div class="confirm-text">
+            <strong id="deleteTargetName">Profil adı</strong>
+            Bu kalemi silmek istediğinize emin misiniz? Bu işlem geri alınamaz.
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('deleteModal')">Vazgeç</button>
+        <button type="button" class="btn btn-danger" onclick="confirmDeleteProfile()">Evet, Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const KEY = "adalazer_pages_v2";
+    const initialDB = {
+      companies: {
+        "Kayseri Mobilya A.Ş.": [
+          {
+            id: "PR-1001",
+            spec: "Kutu Profil 40×40×2 mm (DKP)",
+            lengthM: 6,
+            sentBoys: 120,
+            cutBoys: 84,
+            scrapM: 12.6,
+            products: [{ name: "Masa Ayağı Seti", qty: 168 }],
+            drawings: [{ name: "masa_ayagi.dwg", type: "AutoCAD", dataUrl: "" }]
+          }
+        ],
+        "Erciyes Raf Sistemleri": [
+          {
+            id: "PR-2001",
+            spec: "Sigma Profil 50×50×2 mm",
+            lengthM: 6,
+            sentBoys: 150,
+            cutBoys: 60,
+            scrapM: 9.0,
+            products: [{ name: "Raf Dikmesi", qty: 150 }],
+            drawings: [{ name: "raf_dikmesi.step", type: "SolidWorks", dataUrl: "" }]
+          }
+        ]
+      },
+      logs: {
+        "Kayseri Mobilya A.Ş.": [
+          {
+            date: "2026-12-20 14:30",
+            profileSpec: "Kutu Profil 40×40×2 mm (DKP)",
+            productName: "Masa Ayağı Seti",
+            qty: 168,
+            partMm: 720,
+            kerfMm: 3,
+            cutBoys: 21,
+            scrapM: 12.6,
+            drawingName: "masa_ayagi.dwg"
+          }
+        ],
+        "Erciyes Raf Sistemleri": []
+      }
+    };
+
+    const PROFILE_SCHEMAS = {
+      "Kutu Profil": [
+        { label: "Genişlik (mm)", def: 80 },
+        { label: "Yükseklik (mm)", def: 40 },
+        { label: "Et Kalınlığı (mm)", def: 3 }
+      ],
+      "Sigma Profil": [
+        { label: "Genişlik (mm)", def: 50 },
+        { label: "Yükseklik (mm)", def: 50 },
+        { label: "Et Kalınlığı (mm)", def: 2 }
+      ],
+      "Boru Profil": [
+        { label: "Dış Çap Ø (mm)", def: 42 },
+        { label: "Et Kalınlığı (mm)", def: 2 }
+      ],
+      "Lama Demir": [
+        { label: "Genişlik (mm)", def: 40 },
+        { label: "Kalınlık (mm)", def: 5 }
+      ],
+      "Köşebent": [
+        { label: "A Kenarı (mm)", def: 50 },
+        { label: "B Kenarı (mm)", def: 50 },
+        { label: "Et Kalınlığı (mm)", def: 5 }
+      ],
+      "NPU": [{ label: "Yükseklik (mm)", def: 100 }],
+      "NPI": [{ label: "Yükseklik (mm)", def: 100 }],
+      "IPE": [{ label: "Yükseklik (mm)", def: 120 }],
+      "HEA": [{ label: "Yükseklik (mm)", def: 140 }],
+      "HEB": [{ label: "Yükseklik (mm)", def: 140 }],
+      "Sac": [
+        { label: "En (mm)", def: 1250 },
+        { label: "Boy (mm)", def: 2500 },
+        { label: "Kalınlık (mm)", def: 2 }
+      ]
+    };
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str ?? "";
+      return div.innerHTML.replace(/"/g, String.fromCharCode(38, 113, 117, 111, 116, 59));
+    }
+
+    function enhanceSelect(selectEl) {
+      if (!selectEl) return;
+      let wrap = selectEl.nextElementSibling;
+      if (wrap && wrap.classList.contains("ng-like-select")) {
+        wrap.remove();
+      }
+
+      selectEl.style.display = "none";
+      wrap = document.createElement("div");
+      wrap.className = "ng-like-select";
+
+      const selectedOpt = selectEl.options[selectEl.selectedIndex];
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.className = "ng-like-trigger";
+      trigger.innerHTML = `
+        <span class="ng-like-label">${escapeHtml(selectedOpt ? selectedOpt.textContent : "Seçiniz")}</span>
+        <svg class="ng-like-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      `;
+      if (!selectEl.value) trigger.classList.add("is-placeholder");
+
+      const dropdown = document.createElement("div");
+      dropdown.className = "ng-like-dropdown";
+
+      const search = document.createElement("input");
+      search.type = "text";
+      search.className = "ng-like-search";
+      search.placeholder = "Ara...";
+
+      const list = document.createElement("div");
+      list.className = "ng-like-options";
+
+      function renderOpts(filter = "") {
+        const q = filter.trim().toLowerCase();
+        const opts = Array.from(selectEl.options).filter(o =>
+          !q || o.textContent.toLowerCase().includes(q)
+        );
+        if (!opts.length) {
+          list.innerHTML = `<div class="ng-like-empty">Sonuç bulunamadı</div>`;
+          return;
+        }
+        list.innerHTML = opts.map(o => `
+          <div class="ng-like-option ${o.value === selectEl.value ? "selected" : ""}" data-val="${escapeHtml(o.value)}">
+            ${escapeHtml(o.textContent)}
+          </div>
+        `).join("");
+
+        list.querySelectorAll(".ng-like-option").forEach(el => {
+          el.addEventListener("click", () => {
+            selectEl.value = el.dataset.val;
+            selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+            trigger.querySelector(".ng-like-label").textContent = el.textContent.trim();
+            trigger.classList.toggle("is-placeholder", !selectEl.value);
+            wrap.classList.remove("open");
+            renderOpts("");
+          });
+        });
+      }
+
+      trigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const wasOpen = wrap.classList.contains("open");
+        document.querySelectorAll(".ng-like-select.open").forEach(x => x.classList.remove("open"));
+        if (!wasOpen) {
+          wrap.classList.add("open");
+          search.value = "";
+          renderOpts("");
+          setTimeout(() => search.focus(), 10);
+        }
+      });
+
+      search.addEventListener("input", () => renderOpts(search.value));
+      search.addEventListener("click", (e) => e.stopPropagation());
+
+      dropdown.appendChild(search);
+      dropdown.appendChild(list);
+      wrap.appendChild(trigger);
+      wrap.appendChild(dropdown);
+      selectEl.insertAdjacentElement("afterend", wrap);
+      renderOpts("");
+    }
+
+    document.addEventListener("click", () => {
+      document.querySelectorAll(".ng-like-select.open").forEach(x => x.classList.remove("open"));
+    });
+
+    function refreshAllSelects() {
+      ["companySelect", "pType", "pMat", "epType", "epMat", "cItem"].forEach(id => {
+        enhanceSelect(document.getElementById(id));
+      });
+    }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw) {
+          localStorage.setItem(KEY, JSON.stringify(initialDB));
+          return JSON.parse(JSON.stringify(initialDB));
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed.companies || !parsed.logs) return JSON.parse(JSON.stringify(initialDB));
+        return parsed;
+      } catch {
+        return JSON.parse(JSON.stringify(initialDB));
+      }
+    }
+
+    let db = loadDB();
+    let quickId = null;
+    let pendingDeleteId = null;
+    let currentStatusFilter = "all";
+    let lastCalc = { cutBoys: 0, scrapM: 0, overStock: false };
+
+    function persist() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(db));
+        return true;
+      } catch (e) {
+        toast("Tarayıcı depolama limiti doldu (dosya çok büyük).", true);
+        return false;
+      }
+    }
+
+    function toast(msg, isError = false) {
+      const el = document.getElementById("toast");
+      const iconSvg = isError
+        ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`
+        : `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+      el.innerHTML = `<div class="toast-icon">${iconSvg}</div><div>${escapeHtml(msg)}</div>`;
+      el.className = isError ? "toast error" : "toast";
+      el.style.display = "flex";
+
+      requestAnimationFrame(() => el.classList.add("show"));
+
+      clearTimeout(window._t);
+      window._t = setTimeout(() => {
+        el.classList.remove("show");
+        setTimeout(() => { el.style.display = "none"; }, 220);
+      }, 1800);
+    }
+
+    function detectCad(name) {
+      const l = String(name || "").toLowerCase();
+      return (l.endsWith(".dwg") || l.endsWith(".dxf")) ? "AutoCAD" : "SolidWorks";
+    }
+
+    function activeCompany() {
+      return document.getElementById("companySelect").value;
+    }
+
+    function initSelect(keep) {
+      const sel = document.getElementById("companySelect");
+      const names = Object.keys(db.companies);
+      sel.innerHTML = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+      if (keep && db.companies[keep]) sel.value = keep;
+      enhanceSelect(sel);
+    }
+
+    function switchTab(tab) {
+      const isProfiles = tab === "profiles";
+      document.getElementById("profilesPanel").style.display = isProfiles ? "block" : "none";
+      document.getElementById("logsPanel").style.display = isProfiles ? "none" : "block";
+      document.getElementById("tabProfilesBtn").classList.toggle("active", isProfiles);
+      document.getElementById("tabLogsBtn").classList.toggle("active", !isProfiles);
+    }
+
+    function setStatusFilter(status) {
+      currentStatusFilter = status;
+      document.querySelectorAll(".pill-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.status === status);
+      });
+      render();
+    }
+
+    function onSearchInput() {
+      const val = document.getElementById("searchInput").value;
+      document.getElementById("searchWrap").classList.toggle("has-value", val.length > 0);
+      render();
+    }
+
+    function clearSearch() {
+      const inp = document.getElementById("searchInput");
+      inp.value = "";
+      onSearchInput();
+      inp.focus();
+    }
+
+    function getStatusKey(item) {
+      const left = Math.max(0, item.sentBoys - item.cutBoys);
+      if (left === 0) return "crit";
+      if (left <= Math.ceil(item.sentBoys * 0.15)) return "low";
+      return "ok";
+    }
+
+    function render() {
+      const company = activeCompany();
+      const items = db.companies[company] || [];
+      const search = document.getElementById("searchInput").value.trim().toLowerCase();
+      const statusFilter = currentStatusFilter;
+
+      const counts = { all: items.length, ok: 0, low: 0, crit: 0 };
+      let sent = 0, sentM = 0, cut = 0, cutM = 0, prod = 0, scrap = 0;
+
+      items.forEach(it => {
+        counts[getStatusKey(it)]++;
+        sent += it.sentBoys;
+        sentM += it.sentBoys * it.lengthM;
+        cut += it.cutBoys;
+        cutM += it.cutBoys * it.lengthM;
+        prod += (it.products || []).reduce((a, p) => a + Number(p.qty || 0), 0);
+        scrap += Number(it.scrapM || 0);
+      });
+
+      document.getElementById("cntAll").textContent = counts.all;
+      document.getElementById("cntOk").textContent = counts.ok;
+      document.getElementById("cntLow").textContent = counts.low;
+      document.getElementById("cntCrit").textContent = counts.crit;
+
+      const filtered = items.filter(it => {
+        const matchSearch = !search || it.spec.toLowerCase().includes(search) || it.id.toLowerCase().includes(search);
+        const matchStatus = statusFilter === "all" || getStatusKey(it) === statusFilter;
+        return matchSearch && matchStatus;
+      });
+
+      const tbody = document.getElementById("rowsBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="10" class="empty-state">Kriterlere uygun profil kalemi bulunamadı.</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map(it => {
+          const left = Math.max(0, it.sentBoys - it.cutBoys);
+          const st = getStatusKey(it);
+          const badge = st === "crit"
+            ? `<span class="badge badge-crit">Tükendi</span>`
+            : st === "low"
+              ? `<span class="badge badge-low">Kritik</span>`
+              : `<span class="badge badge-ok">Yeterli</span>`;
+
+          const pHtml = (it.products || []).map(p =>
+            `<div class="chip"><span>${escapeHtml(p.name)}</span><strong>${Number(p.qty)} ad</strong></div>`
+          ).join("");
+
+          const dHtml = (it.drawings || []).map((d, idx) =>
+            `<div class="chip">
+              <button type="button" class="cad-link" onclick="dlCad('${escapeHtml(it.id)}', ${idx})" title="${escapeHtml(d.name)}">${escapeHtml(d.name)}</button>
+              <span class="cad-tag">${d.type === "AutoCAD" ? "DWG/DXF" : "SW/3D"}</span>
+            </div>`
+          ).join("");
+
+          return `<tr>
+            <td><strong>${escapeHtml(it.spec)}</strong><div style="font-size:0.78rem;color:var(--muted)">${escapeHtml(it.id)}</div></td>
+            <td class="num">${it.lengthM} m</td>
+            <td class="num">${it.sentBoys} boy</td>
+            <td class="num">${it.cutBoys} boy</td>
+            <td class="num">${left} boy</td>
+            <td><div class="chip-list">${pHtml || "-"}</div></td>
+            <td class="num">${Number(it.scrapM || 0).toFixed(2)} m</td>
+            <td><div class="chip-list">${dHtml}</div><button type="button" class="cad-add-btn" onclick="triggerCad('${escapeHtml(it.id)}')">+ Çizim Ekle</button></td>
+            <td>${badge}</td>
+            <td>
+              <div class="action-btns">
+                <button type="button" class="btn-sm edit" onclick="openEditProfileModal('${escapeHtml(it.id)}')">Düzenle</button>
+                <button type="button" class="btn-sm danger" onclick="delProfile('${escapeHtml(it.id)}')">Sil</button>
+              </div>
+            </td>
+          </tr>`;
+        }).join("");
+      }
+
+      document.getElementById("kpiSent").textContent = `${sent} Boy`;
+      document.getElementById("kpiSentM").textContent = `${sentM.toFixed(1)} m`;
+      document.getElementById("kpiCut").textContent = `${cut} Boy`;
+      document.getElementById("kpiCutM").textContent = `${cutM.toFixed(1)} m`;
+      document.getElementById("kpiLeft").textContent = `${Math.max(0, sent - cut)} Boy`;
+      document.getElementById("kpiProd").textContent = `${prod} Adet`;
+      document.getElementById("kpiScrap").textContent = `${scrap.toFixed(2)} m`;
+      document.getElementById("kpiScrapPct").textContent = `%${cutM ? ((scrap / cutM) * 100).toFixed(1) : "0.0"}`;
+      document.getElementById("recordInfo").textContent = `(${filtered.length} / ${items.length} kalem)`;
+
+      renderLogs(company);
+    }
+
+    function renderLogs(company) {
+      const logs = db.logs[company] || [];
+      const tbody = document.getElementById("logsBody");
+      document.getElementById("logInfo").textContent = `${logs.length} işlem`;
+
+      if (!logs.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">Henüz kesim hareketi kaydedilmedi.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = logs.map(l => `<tr>
+        <td style="white-space:nowrap;color:var(--steel)">${escapeHtml(l.date)}</td>
+        <td><strong>${escapeHtml(l.profileSpec)}</strong></td>
+        <td>${escapeHtml(l.productName)}</td>
+        <td class="num">${l.qty} ad</td>
+        <td style="white-space:nowrap">${l.partMm} mm / ${l.kerfMm} mm</td>
+        <td class="num">${l.cutBoys} boy</td>
+        <td class="num">${Number(l.scrapM).toFixed(2)} m</td>
+        <td>${l.drawingName ? escapeHtml(l.drawingName) : "-"}</td>
+      </tr>`).join("");
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function backdropClose(ev, id) { if (ev.target.id === id) closeModal(id); }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.querySelectorAll(".ng-like-select.open").forEach(x => x.classList.remove("open"));
+        document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+      }
+    });
+
+    function openProfileModal() {
+      updateProfileDimFields();
+      refreshAllSelects();
+      openModal("profileModal");
+    }
+
+    function updateProfileDimFields() {
+      const type = document.getElementById("pType").value;
+      const schema = PROFILE_SCHEMAS[type] || PROFILE_SCHEMAS["Kutu Profil"];
+      [1, 2, 3].forEach(idx => {
+        const wrap = document.getElementById(`dim${idx}Wrap`);
+        const label = document.getElementById(`dim${idx}Label`);
+        const input = document.getElementById(`pDim${idx}`);
+        const field = schema[idx - 1];
+        if (field) {
+          wrap.style.display = "flex";
+          label.textContent = field.label;
+          input.value = field.def;
+        } else {
+          wrap.style.display = "none";
+          input.value = "";
+        }
+      });
+      updateProfilePreview();
+    }
+
+    function buildProfileSpec(prefixId = "pDim") {
+      const typeId = prefixId === "pDim" ? "pType" : "epType";
+      const matId = prefixId === "pDim" ? "pMat" : "epMat";
+      const type = document.getElementById(typeId).value;
+      const mat = document.getElementById(matId).value;
+      const schema = PROFILE_SCHEMAS[type] || [];
+      const vals = [];
+      let valid = true;
+
+      for (let i = 0; i < schema.length; i++) {
+        const inp = document.getElementById(`${prefixId}${i + 1}`);
+        const raw = inp.value.trim();
+        const num = parseFloat(raw);
+        const ok = Number.isFinite(num) && num > 0;
+        inp.classList.toggle("is-invalid", !ok);
+        if (!ok) valid = false;
+        else vals.push(String(num));
+      }
+
+      for (let i = schema.length; i < 3; i++) {
+        document.getElementById(`${prefixId}${i + 1}`)?.classList.remove("is-invalid");
+      }
+
+      const prefix = type === "Boru Profil" ? "Ø" : "";
+      const matSuffix = mat ? ` (${mat})` : "";
+      return { valid, text: valid ? `${type} ${prefix}${vals.join("×")} mm${matSuffix}` : "" };
+    }
+
+    function updateProfilePreview() {
+      const built = buildProfileSpec("pDim");
+      const lenEl = document.getElementById("pLen");
+      const sentEl = document.getElementById("pSent");
+      const len = parseFloat(lenEl.value);
+      const sent = parseInt(sentEl.value, 10);
+
+      const lenInvalid = !Number.isFinite(len) || len <= 0;
+      const sentInvalid = !Number.isFinite(sent) || sent < 1;
+
+      lenEl.classList.toggle("is-invalid", lenInvalid);
+      sentEl.classList.toggle("is-invalid", sentInvalid);
+
+      const box = document.getElementById("profileSpecPreview");
+      const btn = document.getElementById("saveProfileBtn");
+
+      if (!built.valid) {
+        box.className = "calc-box warn";
+        box.innerHTML = "Kırmızı ile işaretlenen ölçü alanlarına <strong>0'dan büyük</strong> bir değer girin.";
+        btn.disabled = true;
+        return;
+      }
+
+      if (lenInvalid || sentInvalid) {
+        box.className = "calc-box warn";
+        box.innerHTML = "Kırmızı ile işaretlenen alanlara <strong>0'dan büyük</strong> bir değer girin.";
+        btn.disabled = true;
+        return;
+      }
+
+      box.className = "calc-box";
+      box.innerHTML = `Oluşturulacak Kayıt: <strong>${escapeHtml(built.text)}</strong>`;
+      btn.disabled = false;
+    }
+
+    function addCompany() {
+      const name = document.getElementById("compName").value.trim();
+      if (!name) { toast("Lütfen firma adı girin.", true); return; }
+      if (!db.companies[name]) {
+        db.companies[name] = [];
+        db.logs[name] = [];
+      }
+      if (!persist()) return;
+      initSelect(name);
+      document.getElementById("compName").value = "";
+      closeModal("companyModal");
+      toast("Firma eklendi.");
+      render();
+    }
+
+    function nextProfileId(company) {
+      const items = db.companies[company] || [];
+      let maxNum = 1000;
+      items.forEach(it => {
+        const m = /^PR-(\d+)$/.exec(String(it.id || ""));
+        if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+      });
+      return `PR-${maxNum + 1}`;
+    }
+
+    function addProfile() {
+      const built = buildProfileSpec("pDim");
+      const len = parseFloat(document.getElementById("pLen").value);
+      const sent = parseInt(document.getElementById("pSent").value, 10);
+      if (!built.valid || !Number.isFinite(len) || len <= 0 || !Number.isFinite(sent) || sent < 1) return;
+
+      const c = activeCompany();
+      db.companies[c].unshift({
+        id: nextProfileId(c), 
+        spec: built.text,
+        lengthM: len,
+        sentBoys: sent,
+        cutBoys: 0,
+        scrapM: 0,
+        products: [],
+        drawings: []
+      });
+      if (!persist()) return;
+      closeModal("profileModal");
+      toast("Profil eklendi.");
+      render();
+    }
+
+    function parseProfileSpec(specText) {
+      const s = String(specText || "").trim();
+      let mat = "";
+      const matMatch = s.match(/\(([^)]+)\)\s*$/);
+      if (matMatch) mat = matMatch[1].trim();
+
+      const clean = s.replace(/\([^)]*\)\s*$/, "").trim();
+      const types = Object.keys(PROFILE_SCHEMAS).sort((a, b) => b.length - a.length);
+      const foundType = types.find(t => clean.toLowerCase().startsWith(t.toLowerCase())) || "Kutu Profil";
+
+      const nums = (clean.match(/\d+(?:[.,]\d+)?/g) || []).map(n => n.replace(",", "."));
+      return { type: foundType, mat, nums };
+    }
+
+    function updateEditDimFields(prefillNums = null) {
+      const type = document.getElementById("epType").value;
+      const schema = PROFILE_SCHEMAS[type] || PROFILE_SCHEMAS["Kutu Profil"];
+      [1, 2, 3].forEach(idx => {
+        const wrap = document.getElementById(`epDim${idx}Wrap`);
+        const label = document.getElementById(`epDim${idx}Label`);
+        const input = document.getElementById(`epDim${idx}`);
+        const field = schema[idx - 1];
+        if (field) {
+          wrap.style.display = "flex";
+          label.textContent = field.label;
+          input.value = (prefillNums && prefillNums[idx - 1] !== undefined)
+            ? prefillNums[idx - 1]
+            : field.def;
+        } else {
+          wrap.style.display = "none";
+          input.value = "";
+        }
+      });
+      previewEditProfile();
+    }
+
+    function openEditProfileModal(id) {
+      const it = (db.companies[activeCompany()] || []).find(x => x.id === id);
+      if (!it) return;
+
+      document.getElementById("epType").innerHTML = document.getElementById("pType").innerHTML;
+      document.getElementById("epMat").innerHTML = document.getElementById("pMat").innerHTML;
+
+      const parsed = parseProfileSpec(it.spec);
+      document.getElementById("epId").value = it.id;
+      document.getElementById("epType").value = parsed.type;
+      document.getElementById("epMat").value = parsed.mat || "";
+      document.getElementById("epLen").value = it.lengthM;
+      document.getElementById("epSent").value = it.sentBoys;
+      document.getElementById("epCut").value = it.cutBoys;
+      document.getElementById("epScrap").value = Number(it.scrapM || 0);
+
+      enhanceSelect(document.getElementById("epType"));
+      enhanceSelect(document.getElementById("epMat"));
+      updateEditDimFields(parsed.nums);
+      openModal("editProfileModal");
+    }
+
+    function previewEditProfile() {
+      const built = buildProfileSpec("epDim");
+      const lenEl = document.getElementById("epLen");
+      const sentEl = document.getElementById("epSent");
+      const cutEl = document.getElementById("epCut");
+      const scrapEl = document.getElementById("epScrap");
+
+      const len = parseFloat(lenEl.value);
+      const sent = parseInt(sentEl.value, 10);
+      const cut = parseInt(cutEl.value, 10);
+      const scrap = parseFloat(scrapEl.value);
+
+      const lenInvalid = !Number.isFinite(len) || len <= 0;
+      const sentInvalid = !Number.isFinite(sent) || sent < 1;
+      const cutInvalid = !Number.isFinite(cut) || cut < 0;
+      const scrapInvalid = !Number.isFinite(scrap) || scrap < 0;
+      const cutOverSent = !sentInvalid && !cutInvalid && cut > sent;
+
+      lenEl.classList.toggle("is-invalid", lenInvalid);
+      sentEl.classList.toggle("is-invalid", sentInvalid || cutOverSent);
+      cutEl.classList.toggle("is-invalid", cutInvalid || cutOverSent);
+      scrapEl.classList.toggle("is-invalid", scrapInvalid);
+
+      const box = document.getElementById("editPreview");
+      const btn = document.getElementById("saveEditProfileBtn");
+
+      if (!built.valid) {
+        box.className = "calc-box warn";
+        box.innerHTML = "Kırmızı ile işaretlenen ölçü alanlarına <strong>0'dan büyük</strong> bir değer girin.";
+        btn.disabled = true;
+        return;
+      }
+
+      if (lenInvalid || sentInvalid || cutInvalid || scrapInvalid) {
+        box.className = "calc-box warn";
+        box.innerHTML = "Kırmızı ile işaretlenen ölçü alanlarına <strong>0'dan büyük</strong> bir değer girin.";
+        btn.disabled = true;
+        return;
+      }
+
+      if (cutOverSent) {
+        box.className = "calc-box warn";
+        box.innerHTML = `Hata: Kesilen boy (<strong>${cut}</strong>), gönderilen boydan (<strong>${sent}</strong>) büyük olamaz.`;
+        btn.disabled = true;
+        return;
+      }
+
+      const left = sent - cut;
+      const cutM = cut * len;
+      const scrapPct = cutM > 0 ? ((scrap / cutM) * 100).toFixed(1) : "0.0";
+      box.className = "calc-box";
+      box.innerHTML = `Yeni Kayıt: <strong>${escapeHtml(built.text)}</strong><div class="calc-note">Kalan: <strong>${left} boy</strong> • Toplam Gönderilen: <strong>${(sent * len).toFixed(1)} m</strong> • Fire Oranı: <strong>%${scrapPct}</strong></div>`;
+      btn.disabled = false;
+    }
+
+    function saveEditProfile() {
+      const id = document.getElementById("epId").value;
+      const built = buildProfileSpec("epDim");
+      const len = parseFloat(document.getElementById("epLen").value);
+      const sent = parseInt(document.getElementById("epSent").value, 10);
+      const cut = parseInt(document.getElementById("epCut").value, 10);
+      const scrap = parseFloat(document.getElementById("epScrap").value);
+
+      if (
+        !built.valid ||
+        !Number.isFinite(len) || len <= 0 ||
+        !Number.isFinite(sent) || sent < 1 ||
+        !Number.isFinite(cut) || cut < 0 ||
+        !Number.isFinite(scrap) || scrap < 0 ||
+        cut > sent
+      ) return;
+
+      const c = activeCompany();
+      const it = (db.companies[c] || []).find(x => x.id === id);
+      if (!it) return;
+
+      it.spec = built.text;
+      it.lengthM = len;
+      it.sentBoys = sent;
+      it.cutBoys = cut;
+      it.scrapM = Number(scrap.toFixed(2));
+
+      if (!persist()) return;
+      closeModal("editProfileModal");
+      toast("Profil güncellendi.");
+      render();
+    }
+
+    function delProfile(id) {
+      const it = (db.companies[activeCompany()] || []).find(i => i.id === id);
+      if (!it) return;
+      pendingDeleteId = id;
+      document.getElementById("deleteTargetName").textContent = `${it.spec} (${it.id})`;
+      openModal("deleteModal");
+    }
+
+    function confirmDeleteProfile() {
+      if (!pendingDeleteId) return;
+      const c = activeCompany();
+      db.companies[c] = db.companies[c].filter(i => i.id !== pendingDeleteId);
+      pendingDeleteId = null;
+      persist();
+      closeModal("deleteModal");
+      toast("Profil silindi.");
+      render();
+    }
+
+    function openCutModal() {
+      const items = db.companies[activeCompany()] || [];
+      if (!items.length) { toast("Önce en az bir profil ekleyin.", true); return; }
+      document.getElementById("cItem").innerHTML = items.map(i =>
+        `<option value="${escapeHtml(i.id)}">${escapeHtml(i.spec)} (${i.lengthM} m — Kalan: ${Math.max(0, i.sentBoys - i.cutBoys)} boy)</option>`
+      ).join("");
+      enhanceSelect(document.getElementById("cItem"));
+      calcScrapPreview();
+      openModal("cutModal");
+    }
+
+    function handleModalCad(ev) {
+      const f = ev.target.files?.[0];
+      if (!f) return;
+      if (!document.getElementById("cProdName").value) {
+        document.getElementById("cProdName").value = f.name.replace(/\.[^.]+$/, "");
+      }
+      if (f.name.toLowerCase().endsWith(".dxf")) {
+        const r = new FileReader();
+        r.onload = () => {
+          const lines = String(r.result || "").split(/\r?\n/);
+          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          for (let i = 0; i < lines.length - 4; i++) {
+            const type = lines[i + 1].trim();
+            if (lines[i].trim() === "0" && (type === "LINE" || type === "LWPOLYLINE")) {
+              for (let j = i + 2; j < Math.min(lines.length - 1, i + 80); j += 2) {
+                const code = lines[j].trim();
+                if (code === "0") break;
+                const v = parseFloat(lines[j + 1]);
+                if (!Number.isFinite(v)) continue;
+                if (code === "10" || code === "11") { minX = Math.min(minX, v); maxX = Math.max(maxX, v); }
+                if (code === "20" || code === "21") { minY = Math.min(minY, v); maxY = Math.max(maxY, v); }
+              }
+            }
+          }
+          const span = Math.max(maxX - minX, maxY - minY);
+          if (Number.isFinite(span) && span > 0) {
+            document.getElementById("cPartMm").value = span.toFixed(1);
+            calcScrapPreview();
+            toast(`DXF ölçüsü okundu: ${span.toFixed(1)} mm`);
+          }
+        };
+        r.readAsText(f);
+      }
+    }
+
+    function calcScrapPreview() {
+      const items = db.companies[activeCompany()] || [];
+      const it = items.find(x => x.id === document.getElementById("cItem").value);
+      if (!it) return;
+
+      const stockMm = it.lengthM * 1000;
+      const partMm = Math.max(1, parseFloat(document.getElementById("cPartMm").value) || 0);
+      const kerfMm = Math.max(0, parseFloat(document.getElementById("cKerfMm").value) || 0);
+      const qty = Math.max(1, parseInt(document.getElementById("cQty").value, 10) || 1);
+      const leftBoys = Math.max(0, it.sentBoys - it.cutBoys);
+
+      const perBar = Math.max(1, Math.floor(stockMm / (partMm + kerfMm)));
+      const barsNeeded = Math.ceil(qty / perBar);
+      const scrapM = Math.max(0, (barsNeeded * stockMm - qty * partMm) / 1000);
+      const remnantMm = stockMm - (perBar * (partMm + kerfMm));
+      const overStock = barsNeeded > leftBoys;
+
+      lastCalc = { cutBoys: barsNeeded, scrapM: Number(scrapM.toFixed(2)), overStock };
+
+      const box = document.getElementById("scrapPreview");
+      const saveBtn = document.getElementById("saveCutBtn");
+
+      if (overStock) {
+        box.className = "calc-box warn";
+        box.innerHTML = `Yetersiz stok! Gerekli: <strong>${barsNeeded} boy</strong>, Kalan: <strong>${leftBoys} boy</strong>.`;
+        saveBtn.disabled = true;
+      } else {
+        box.className = "calc-box";
+        const remNote = remnantMm >= 500
+          ? `<div class="calc-note">Bilgi: Dolu kesim yapılan boylardan ortalama <strong>${remnantMm.toFixed(0)} mm</strong> artık parça kalıyor (tekrar kullanılabilir).</div>`
+          : "";
+        box.innerHTML = `Boy Başı: <strong>${perBar} adet</strong> • Gerekli: <strong>${barsNeeded} boy</strong> • Toplam Fire: <strong>${lastCalc.scrapM.toFixed(2)} m</strong>${remNote}`;
+        saveBtn.disabled = false;
+      }
+    }
+
+    function saveCut() {
+      if (lastCalc.overStock) return;
+      const c = activeCompany();
+      const it = db.companies[c].find(x => x.id === document.getElementById("cItem").value);
+      if (!it) return;
+
+      const qty = Math.max(1, parseInt(document.getElementById("cQty").value, 10) || 1);
+      const partMm = Math.max(1, parseFloat(document.getElementById("cPartMm").value) || 0);
+      const kerfMm = Math.max(0, parseFloat(document.getElementById("cKerfMm").value) || 0);
+      const name = document.getElementById("cProdName").value.trim() || "Kesim Ürünü";
+      const file = document.getElementById("cCad").files?.[0];
+
+      const pushFile = (dataUrl = "") => {
+        it.cutBoys += lastCalc.cutBoys;
+        it.scrapM = Number((Number(it.scrapM || 0) + lastCalc.scrapM).toFixed(2));
+        const ex = it.products.find(p => p.name.toLowerCase() === name.toLowerCase());
+        if (ex) ex.qty += qty; else it.products.push({ name, qty });
+
+        if (file) it.drawings.push({ name: file.name, type: detectCad(file.name), dataUrl });
+
+        if (!db.logs[c]) db.logs[c] = [];
+        db.logs[c].unshift({
+          date: new Date().toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" }),
+          profileSpec: it.spec,
+          productName: name,
+          qty,
+          partMm,
+          kerfMm,
+          cutBoys: lastCalc.cutBoys,
+          scrapM: lastCalc.scrapM,
+          drawingName: file ? file.name : ""
+        });
+
+        if (!persist()) return;
+        document.getElementById("cCad").value = "";
+        closeModal("cutModal");
+        toast("Kesim ve fire kaydedildi.");
+        render();
+      };
+
+      if (file) {
+        const r = new FileReader();
+        r.onload = () => pushFile(r.result);
+        r.readAsDataURL(file);
+      } else {
+        pushFile();
+      }
+    }
+
+    function triggerCad(id) { quickId = id; document.getElementById("quickCadInput").click(); }
+    function handleQuickCad(ev) {
+      const f = ev.target.files?.[0];
+      if (!f || !quickId) return;
+      const it = db.companies[activeCompany()].find(x => x.id === quickId);
+      if (!it) return;
+      const r = new FileReader();
+      r.onload = () => {
+        it.drawings.push({ name: f.name, type: detectCad(f.name), dataUrl: r.result });
+        if (persist()) toast("Çizim eklendi.");
+        ev.target.value = "";
+        render();
+      };
+      r.readAsDataURL(f);
+    }
+
+    function dlCad(itemId, idx) {
+      const d = db.companies[activeCompany()].find(x => x.id === itemId)?.drawings?.[idx];
+      if (!d?.dataUrl) { toast("Bu kayıt için dosya içeriği yok.", true); return; }
+      const a = document.createElement("a");
+      a.href = d.dataUrl;
+      a.download = d.name;
+      a.click();
+    }
+
+    function exportCSV() {
+      const items = db.companies[activeCompany()] || [];
+      const rows = [
+        ["Kod", "Profil", "Boy(m)", "Gonderilen", "Kesilen", "Kalan", "Fire(m)"],
+        ...items.map(i => [i.id, i.spec, i.lengthM, i.sentBoys, i.cutBoys, Math.max(0, i.sentBoys - i.cutBoys), i.scrapM])
+      ];
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "adalazer-b2b.csv";
+      a.click();
+    }
+
+    // Sayısal alanlarda eksi ve bilimsel gösterim tuşlarını engelle
+    document.querySelectorAll('input[type="number"]').forEach(inp => {
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "-" || e.key === "e" || e.key === "E") e.preventDefault();
+      });
+    });
+
+    initSelect();
+    refreshAllSelects();
+    render();
+  </script>
+</body>
+
+</html>
