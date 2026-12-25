@@ -1,0 +1,10 @@
+{
+  "/turkiye-api": {
+    "target": "https://turkiyeapi.dev",
+    "secure": true,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/turkiye-api": "/api/v1"
+    }
+  }
+}

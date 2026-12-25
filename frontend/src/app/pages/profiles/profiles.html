@@ -82,9 +82,20 @@
             @for (p of filteredProfiles(); track p.id) {
             <tr>
                 <td>
-                    <div class="profile-cell">
-                        <strong class="profile-name">{{ p.profileSpec }}</strong>
-                        <span class="profile-code">{{ p.code }}</span>
+                    <div class="company-name-row">
+                        <div class="profile-cell">
+                            <strong class="profile-name">{{ p.profileSpec }}</strong>
+                            <span class="profile-code">{{ p.code }}</span>
+                        </div>
+                        <button type="button" class="btn-info-icon" title="Profil detaylarını gör"
+                            aria-label="Profil detaylarını gör" (click)="openInfoModal(p)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                        </button>
                     </div>
                 </td>
                 <td>{{ p.lengthMm }}</td>
@@ -155,7 +166,7 @@
 
                 @if (user()?.role === 'Admin' && !editingId()) {
                 <div class="field" style="margin-bottom: 1rem;">
-                    <label>Firma *</label>
+                    <label>Firma*</label>
                     <ng-select [items]="companies()" bindLabel="name" bindValue="id" [(ngModel)]="form.companyId"
                         name="companyId" placeholder="Firma ara veya seç..." [clearable]="false" [searchable]="true">
                     </ng-select>
@@ -170,14 +181,14 @@
 
                     <div class="grid-2">
                         <div class="field">
-                            <label>Profil Cinsi</label>
+                            <label>Profil Cinsi*</label>
                             <ng-select [items]="profileTypes" [(ngModel)]="form.profileType" name="profileType"
                                 [clearable]="false" [searchable]="false" [addTag]="true">
                             </ng-select>
                         </div>
 
                         <div class="field">
-                            <label>Malzeme / Kalite (Opsiyonel)</label>
+                            <label>Malzeme / Kalite </label>
                             <ng-select [items]="materials" [(ngModel)]="form.material" name="material"
                                 [clearable]="false" [searchable]="false" [addTag]="true">
                             </ng-select>
@@ -186,18 +197,18 @@
 
                     <div class="grid-3">
                         <div class="field">
-                            <label>Genişlik (mm)</label>
+                            <label>Genişlik (mm)*</label>
                             <input type="number" min="1" [(ngModel)]="form.widthMm" name="widthMm" />
                         </div>
 
                         <div class="field">
-                            <label>Yükseklik (mm)</label>
+                            <label>Yükseklik (mm)*</label>
                             <input type="number" min="1" [(ngModel)]="form.heightMm" name="heightMm" />
                         </div>
 
                         <div class="field">
-                            <label>Et Kalınlığı (mm)</label>
-                            <input type="number" min="1" step="0.1" [(ngModel)]="form.thicknessMm" name="thicknessMm" />
+                            <label>Et Kalınlığı (mm)*</label>
+                            <input type="number" min="0.1" step="0.1" [(ngModel)]="form.thicknessMm" name="thicknessMm" />
                         </div>
                     </div>
                 </div>
@@ -210,7 +221,7 @@
 
                     <div class="grid-3">
                         <div class="field">
-                            <label>Boy Uzunluğu (m)</label>
+                            <label>Boy Uzunluğu (m)*</label>
                             <input type="number" min="0.1" step="0.1" [(ngModel)]="form.lengthM" name="lengthM" />
                         </div>
 
@@ -220,7 +231,7 @@
                         </div>
 
                         <div class="field">
-                            <label>Birim Ağırlık (kg)</label>
+                            <label>Birim Ağırlık (kg)*</label>
                             <input type="number" min="0.01" step="0.01" [(ngModel)]="form.unitWeightKg" name="unitWeightKg" />
                         </div>
                     </div>
@@ -239,6 +250,70 @@
                 </button>
             </div>
         </form>
+    </div>
+</div>
+}
+
+<!-- PROFİL DETAY / BİLGİ MODALI -->
+@if (selectedProfileInfo(); as info) {
+<div class="modal-backdrop" (click)="closeInfoModal()">
+    <div class="modal-card modal-info" (click)="$event.stopPropagation()">
+        <div class="modal-header dark">
+            <h3>Profil Detayları</h3>
+            <button class="close-btn light" type="button" (click)="closeInfoModal()">×</button>
+        </div>
+
+        <div class="modal-body">
+            <div class="info-hero">
+                <h4>{{ info.profileSpec }}</h4>
+                @if (getStatus(info) === 'out') {
+                <span class="badge out">Tükendi</span>
+                } @else if (getStatus(info) === 'critical') {
+                <span class="badge critical">Kritik</span>
+                } @else {
+                <span class="badge ok">Yeterli</span>
+                }
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Profil Kodu</span>
+                    <span class="info-value">{{ info.code }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Bağlı Firma</span>
+                    <span class="info-value">{{ info.companyName || getCompanyName(info.companyId) }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Boy Uzunluğu</span>
+                    <span class="info-value">{{ info.lengthMm }} mm</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Birim Ağırlık</span>
+                    <span class="info-value">{{ info.unitWeightKg | number:'1.2-2' }} kg</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Gönderilen / Kullanılan</span>
+                    <span class="info-value">{{ info.sentBars }} / {{ info.usedBars }} Boy</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Rezerve / Kalan</span>
+                    <span class="info-value">{{ info.reservedBars ?? 0 }} / {{ info.availableBars }} Boy</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" (click)="closeInfoModal()">Kapat</button>
+            @if (user()?.role === 'Admin') {
+            <button type="button" class="btn-primary-dark" (click)="editFromInfoModal(info)">Düzenle</button>
+            }
+        </div>
     </div>
 </div>
 }

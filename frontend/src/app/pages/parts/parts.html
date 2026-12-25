@@ -67,9 +67,20 @@
             @for (p of filteredParts(); track p.id) {
             <tr>
                 <td>
-                    <div class="profile-cell">
-                        <strong class="profile-name">{{ p.name }}</strong>
-                        <span class="profile-code">{{ p.internalCode }}</span>
+                    <div class="company-name-row">
+                        <div class="profile-cell">
+                            <strong class="profile-name">{{ p.name }}</strong>
+                            <span class="profile-code">{{ p.internalCode }}</span>
+                        </div>
+                        <button type="button" class="btn-info-icon" title="Parça detaylarını gör"
+                            aria-label="Parça detaylarını gör" (click)="openInfoModal(p)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                        </button>
                     </div>
                 </td>
                 <td>{{ p.customerPartCode || '-' }}</td>
@@ -139,7 +150,7 @@
                 <div class="field" style="margin-bottom: 1rem;">
                     <label>Firma *</label>
                     <ng-select [items]="companies()" bindLabel="name" bindValue="id" [(ngModel)]="form.companyId"
-                        (change)="onCompanyChange()" name="companyId" placeholder="Firma ara veya seç..."
+                        (ngModelChange)="onCompanyChange($event)" name="companyId" placeholder="Firma ara veya seç..."
                         [clearable]="false" [searchable]="true">
                     </ng-select>
                 </div>
@@ -170,7 +181,7 @@
                         }
 
                         <div class="field" [style.grid-column]="editingId() ? 'auto' : '1 / -1'">
-                            <label>Müşteri Parça Kodu (Opsiyonel)</label>
+                            <label>Müşteri Parça Kodu</label>
                             <input type="text" [(ngModel)]="form.customerPartCode" name="customerPartCode"
                                 placeholder="Örn: XYZ-KSK-01 (Varsa girin)" />
                         </div>
@@ -202,7 +213,7 @@
                     </div>
 
                     <div class="field" style="margin-top: 0.75rem;">
-                        <label>Görsel URL (Opsiyonel)</label>
+                        <label>Görsel URL</label>
                         <input type="text" [(ngModel)]="form.imageUrl" name="imageUrl" placeholder="https://..." />
                     </div>
                 </div>
@@ -220,6 +231,68 @@
                 </button>
             </div>
         </form>
+    </div>
+</div>
+}
+
+<!-- PARÇA DETAY / BİLGİ MODALI -->
+@if (selectedPartInfo(); as info) {
+<div class="modal-backdrop" (click)="closeInfoModal()">
+    <div class="modal-card modal-info" (click)="$event.stopPropagation()">
+        <div class="modal-header dark">
+            <h3>Parça Detayları</h3>
+            <button class="close-btn light" type="button" (click)="closeInfoModal()">×</button>
+        </div>
+
+        <div class="modal-body">
+            <div class="info-hero">
+                <h4>{{ info.name }}</h4>
+                <span class="badge ok">{{ info.internalCode }}</span>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Müşteri Parça Kodu</span>
+                    <span class="info-value">{{ info.customerPartCode || 'Belirtilmedi' }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Bağlı Firma</span>
+                    <span class="info-value">{{ info.companyName || getCompanyName(info.companyId) }}</span>
+                </div>
+
+                <div class="info-item full">
+                    <span class="info-label">Bağlı Profil</span>
+                    <span class="info-value">{{ info.profileCode }} — {{ info.profileSpec }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Kesim Boyu</span>
+                    <span class="info-value">{{ info.lengthMm }} mm</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Birim Fiyat</span>
+                    <span class="info-value">{{ info.unitPrice | number:'1.2-2' }} ₺</span>
+                </div>
+
+                @if (info.imageUrl) {
+                <div class="info-item full">
+                    <span class="info-label">Görsel Bağlantısı</span>
+                    <span class="info-value">
+                        <a [href]="info.imageUrl" target="_blank" rel="noopener noreferrer">{{ info.imageUrl }}</a>
+                    </span>
+                </div>
+                }
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" (click)="closeInfoModal()">Kapat</button>
+            @if (user()?.role === 'Admin') {
+            <button type="button" class="btn-primary-dark" (click)="editFromInfoModal(info)">Düzenle</button>
+            }
+        </div>
     </div>
 </div>
 }

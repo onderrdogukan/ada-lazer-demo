@@ -29,6 +29,7 @@ export class Profiles implements OnInit {
   message = signal('');
   error = signal('');
   modalError = signal('');
+  selectedProfileInfo = signal<any | null>(null);
 
   // Arama ve Filtre
   searchQuery = signal('');
@@ -161,8 +162,29 @@ export class Profiles implements OnInit {
     this.modalError.set('');
   }
 
+  openInfoModal(p: any): void {
+    this.selectedProfileInfo.set(p);
+  }
+
+  closeInfoModal(): void {
+    this.selectedProfileInfo.set(null);
+  }
+
+  editFromInfoModal(p: any): void {
+    this.closeInfoModal();
+    this.openEditModal(p);
+  }
+
+  getCompanyName(companyId: number): string {
+    return this.companies().find(c => c.id === companyId)?.name || '-';
+  }
+
   @HostListener('document:keydown.escape')
   onEscape(): void {
+    if (this.selectedProfileInfo()) {
+      this.closeInfoModal();
+      return;
+    }
     if (this.isModalOpen()) this.closeModal();
   }
 

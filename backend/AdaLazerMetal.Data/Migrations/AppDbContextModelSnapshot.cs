@@ -83,6 +83,7 @@ namespace AdaLazerMetal.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("Phone")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("TaxNumber")

@@ -2,17 +2,19 @@ import { Component, OnInit, inject, signal, computed, HostListener } from '@angu
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 @Component({
   selector: 'app-companies',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, NgSelectModule],
   templateUrl: './companies.html',
   styleUrl: './companies.scss'
 })
 export class Companies implements OnInit {
   private http = inject(HttpClient);
   private readonly apiUrl = 'http://localhost:5078/api';
+  private readonly geoApiUrl = '/turkiye-api';
 
   companies = signal<any[]>([]);
   loading = signal(false);
@@ -22,13 +24,24 @@ export class Companies implements OnInit {
   message = signal('');
   error = signal('');
   modalError = signal('');
+  selectedCompanyInfo = signal<any | null>(null);
 
   searchQuery = signal('');
+
+  // İl / İlçe / Mahalle listeleri
+  provinces = signal<any[]>([]);
+  districts = signal<any[]>([]);
+  neighborhoods = signal<any[]>([]);
+
+  selectedProvinceId = signal<number | null>(null);
+  selectedDistrictId = signal<number | null>(null);
+  selectedNeighborhood = signal<string | null>(null);
+  addressDetail = signal<string>('');
 
   form = {
     name: '',
     taxNumber: '',
-    phone: '',
+    phone: '+90 ',
     address: '',
     username: '',
     password: ''
@@ -56,8 +69,106 @@ export class Companies implements OnInit {
 
   ngOnInit(): void {
     this.loadCompanies();
+    this.loadProvinces();
   }
 
+  // ===== TELEFON FORMATLAMA (+90 555 555 55 55) =====
+  formatPhone(raw: string | null | undefined): string {
+    if (!raw) return '-';
+    let digits = raw.replace(/\D/g, '');
+    if (digits.startsWith('90')) digits = digits.slice(2);
+    else if (digits.startsWith('0')) digits = digits.slice(1);
+    digits = digits.slice(0, 10);
+
+    if (!digits) return '+90 ';
+
+    let formatted = '+90';
+    if (digits.length > 0) formatted += ' ' + digits.slice(0, 3);
+    if (digits.length > 3) formatted += ' ' + digits.slice(3, 6);
+    if (digits.length > 6) formatted += ' ' + digits.slice(6, 8);
+    if (digits.length > 8) formatted += ' ' + digits.slice(8, 10);
+    return formatted;
+  }
+
+  onPhoneInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const formatted = this.formatPhone(input.value);
+    this.form.phone = formatted;
+    input.value = formatted;
+  }
+
+  // ===== İL / İLÇE / MAHALLE API =====
+  async loadProvinces(): Promise<void> {
+    try {
+      const response = await fetch(`${this.geoApiUrl}/provinces?fields=id,name`);
+      if (!response.ok) throw new Error('İller alınamadı');
+      const res = await response.json();
+      const list = (res?.data ?? []).sort((a: any, b: any) =>
+        a.name.localeCompare(b.name, 'tr')
+      );
+      this.provinces.set(list);
+    } catch (err) {
+      console.error('İl yükleme hatası:', err);
+    }
+  }
+
+  async onProvinceChange(provinceId: string | number | null): Promise<void> {
+    const id = provinceId ? Number(provinceId) : null;
+    this.selectedProvinceId.set(id);
+    this.selectedDistrictId.set(null);
+    this.selectedNeighborhood.set(null);
+    this.districts.set([]);
+    this.neighborhoods.set([]);
+
+    if (!id) return;
+
+    try {
+      const response = await fetch(`${this.geoApiUrl}/provinces/${id}`);
+      if (!response.ok) throw new Error('İlçeler alınamadı');
+      const res = await response.json();
+      const list = (res?.data?.districts ?? []).sort((a: any, b: any) =>
+        a.name.localeCompare(b.name, 'tr')
+      );
+      this.districts.set(list);
+    } catch (err) {
+      console.error('İlçe yükleme hatası:', err);
+    }
+  }
+
+  async onDistrictChange(districtId: string | number | null): Promise<void> {
+    const id = districtId ? Number(districtId) : null;
+    this.selectedDistrictId.set(id);
+    this.selectedNeighborhood.set(null);
+    this.neighborhoods.set([]);
+
+    if (!id) return;
+
+    try {
+      const response = await fetch(`${this.geoApiUrl}/districts/${id}`);
+      if (!response.ok) throw new Error('Mahalleler alınamadı');
+      const res = await response.json();
+      const list = (res?.data?.neighborhoods ?? []).sort((a: any, b: any) =>
+        a.name.localeCompare(b.name, 'tr')
+      );
+      this.neighborhoods.set(list);
+    } catch (err) {
+      console.error('Mahalle yükleme hatası:', err);
+    }
+  }
+
+  private buildAddress(): string | null {
+    const provinceName = this.provinces().find(p => p.id === this.selectedProvinceId())?.name ?? '';
+    const districtName = this.districts().find(d => d.id === this.selectedDistrictId())?.name ?? '';
+    const neighborhood = this.selectedNeighborhood();
+    const detail = this.addressDetail().trim();
+
+    const parts = [provinceName, districtName, neighborhood].filter(Boolean);
+    const base = parts.join(' / ');
+    if (base && detail) return `${base}, ${detail}`;
+    return base || detail || null;
+  }
+
+  // ===== FİRMA CRUD =====
   loadCompanies(): void {
     this.loading.set(true);
     this.error.set('');
@@ -78,11 +189,17 @@ export class Companies implements OnInit {
     this.form = {
       name: '',
       taxNumber: '',
-      phone: '',
+      phone: '+90 ',
       address: '',
       username: '',
       password: ''
     };
+    this.selectedProvinceId.set(null);
+    this.selectedDistrictId.set(null);
+    this.selectedNeighborhood.set(null);
+    this.addressDetail.set('');
+    this.districts.set([]);
+    this.neighborhoods.set([]);
     this.modalError.set('');
     this.isModalOpen.set(true);
   }
@@ -92,11 +209,17 @@ export class Companies implements OnInit {
     this.form = {
       name: c.name ?? '',
       taxNumber: c.taxNumber ?? '',
-      phone: c.phone ?? '',
+      phone: c.phone ? this.formatPhone(c.phone) : '+90 ',
       address: c.address ?? '',
       username: c.users?.[0]?.username ?? '',
       password: ''
     };
+    this.selectedProvinceId.set(null);
+    this.selectedDistrictId.set(null);
+    this.selectedNeighborhood.set(null);
+    this.addressDetail.set(c.address ?? '');
+    this.districts.set([]);
+    this.neighborhoods.set([]);
     this.modalError.set('');
     this.isModalOpen.set(true);
   }
@@ -107,8 +230,25 @@ export class Companies implements OnInit {
     this.modalError.set('');
   }
 
+  openInfoModal(c: any): void {
+    this.selectedCompanyInfo.set(c);
+  }
+
+  closeInfoModal(): void {
+    this.selectedCompanyInfo.set(null);
+  }
+
+  editFromInfoModal(c: any): void {
+    this.closeInfoModal();
+    this.openEditModal(c);
+  }
+
   @HostListener('document:keydown.escape')
   onEscape(): void {
+    if (this.selectedCompanyInfo()) {
+      this.closeInfoModal();
+      return;
+    }
     if (this.isModalOpen()) this.closeModal();
   }
 
@@ -130,25 +270,36 @@ export class Companies implements OnInit {
       }
     }
 
+    const phoneDigits = this.form.phone.replace(/\D/g, '');
+    // "90" ülke kodu + 10 hane = 12 rakam olmalı
+    if (phoneDigits.length !== 12) {
+      this.modalError.set('Lütfen geçerli bir telefon numarası giriniz (+90 5XX XXX XX XX).');
+      return;
+    }
+
+    const phoneClean = this.form.phone.trim();
+
+    const fullAddress = this.buildAddress();
+
     this.saving.set(true);
     this.modalError.set('');
     this.message.set('');
 
     const req$ = id
       ? this.http.put<any>(`${this.apiUrl}/companies/${id}`, {
-          name: this.form.name.trim(),
-          taxNumber: this.form.taxNumber.trim() || null,
-          phone: this.form.phone.trim() || null,
-          address: this.form.address.trim() || null
-        })
+        name: this.form.name.trim(),
+        taxNumber: this.form.taxNumber.trim() || null,
+        phone: phoneClean,
+        address: fullAddress
+      })
       : this.http.post<any>(`${this.apiUrl}/companies`, {
-          name: this.form.name.trim(),
-          taxNumber: this.form.taxNumber.trim() || null,
-          phone: this.form.phone.trim() || null,
-          address: this.form.address.trim() || null,
-          username: this.form.username.trim(),
-          password: this.form.password
-        });
+        name: this.form.name.trim(),
+        taxNumber: this.form.taxNumber.trim() || null,
+        phone: phoneClean,
+        address: fullAddress,
+        username: this.form.username.trim(),
+        password: this.form.password
+      });
 
     req$.subscribe({
       next: () => {

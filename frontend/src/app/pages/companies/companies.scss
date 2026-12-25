@@ -361,7 +361,8 @@ table {
     color: #1e293b;
   }
 
-  input {
+  input,
+  select {
     width: 100%;
     box-sizing: border-box;
     padding: 0.55rem 0.75rem;
@@ -375,6 +376,12 @@ table {
     &:focus {
       border-color: #0066a1;
       box-shadow: 0 0 0 3px rgba(0, 102, 161, 0.12);
+    }
+
+    &:disabled {
+      background: #f1f5f9;
+      color: #94a3b8;
+      cursor: not-allowed;
     }
   }
 }
@@ -716,6 +723,7 @@ table {
   }
 
   .field input,
+  .field select,
   :host ::ng-deep .ng-select .ng-select-container {
     min-height: 42px;
     font-size: 16px;
@@ -733,6 +741,7 @@ table {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -742,6 +751,7 @@ table {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -752,6 +762,7 @@ table {
     opacity: 0;
     transform: translateY(10px) scale(0.98);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);

@@ -21,7 +21,7 @@ public class CompaniesController : ControllerBase
     public record CreateCompanyRequest(
         string Name,
         string? TaxNumber,
-        string? Phone,
+        string Phone,
         string? Address,
         string Username,
         string Password
@@ -30,7 +30,7 @@ public class CompaniesController : ControllerBase
     public record UpdateCompanyRequest(
         string Name,
         string? TaxNumber,
-        string? Phone,
+        string Phone,
         string? Address
     );
 
@@ -63,6 +63,9 @@ public class CompaniesController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateCompanyRequest request)
     {
+        if (string.IsNullOrWhiteSpace(request.Phone))
+            return BadRequest(new { message = "Telefon numarasý zorunludur." });
+
         if (string.IsNullOrWhiteSpace(request.Name))
             return BadRequest(new { message = "Firma adý boþ olamaz." });
 
@@ -80,7 +83,7 @@ public class CompaniesController : ControllerBase
         {
             Name = request.Name.Trim(),
             TaxNumber = string.IsNullOrWhiteSpace(request.TaxNumber) ? null : request.TaxNumber.Trim(),
-            Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim(),
+            Phone = request.Phone.Trim(),
             Address = string.IsNullOrWhiteSpace(request.Address) ? null : request.Address.Trim()
         };
 
@@ -110,6 +113,9 @@ public class CompaniesController : ControllerBase
     [HttpPut("{companyId:int}")]
     public async Task<IActionResult> Update(int companyId, [FromBody] UpdateCompanyRequest request)
     {
+        if (string.IsNullOrWhiteSpace(request.Phone))
+            return BadRequest(new { message = "Telefon numarasý zorunludur." });
+
         if (string.IsNullOrWhiteSpace(request.Name))
             return BadRequest(new { message = "Firma adý boþ olamaz." });
 
@@ -119,7 +125,7 @@ public class CompaniesController : ControllerBase
 
         company.Name = request.Name.Trim();
         company.TaxNumber = string.IsNullOrWhiteSpace(request.TaxNumber) ? null : request.TaxNumber.Trim();
-        company.Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim();
+        company.Phone = request.Phone.Trim();
         company.Address = string.IsNullOrWhiteSpace(request.Address) ? null : request.Address.Trim();
 
         await _db.SaveChangesAsync();

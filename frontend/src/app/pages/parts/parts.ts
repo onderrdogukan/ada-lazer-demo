@@ -28,6 +28,7 @@ export class Parts implements OnInit {
   message = signal('');
   error = signal('');
   modalError = signal('');
+  selectedPartInfo = signal<any | null>(null);
 
   searchQuery = signal('');
 
@@ -42,12 +43,14 @@ export class Parts implements OnInit {
     imageUrl: ''
   };
 
+  selectedCompanyId = signal<number | null>(null);
+
   // Seçili firmaya ait profiller
   companyProfiles = computed(() => {
-    const cId = this.form.companyId;
+    const cId = Number(this.selectedCompanyId());
     if (!cId) return [];
     return this.profiles()
-      .filter(p => p.companyId === cId)
+      .filter(p => Number(p.companyId ?? p.company?.id) === cId)
       .map(p => ({ ...p, displayLabel: `${p.code} — ${p.profileSpec}` }));
   });
 
@@ -84,14 +87,16 @@ export class Parts implements OnInit {
   loadCompanies(): void {
     this.http.get<any[]>(`${this.apiUrl}/companies`).subscribe({
       next: (data) => this.companies.set(data ?? []),
-      error: () => {}
+      error: () => { }
     });
   }
 
   loadProfiles(): void {
     this.http.get<any[]>(`${this.apiUrl}/profiles`).subscribe({
-      next: (data) => this.profiles.set(data ?? []),
-      error: () => {}
+      next: (data) => {
+        this.profiles.set(data ?? []);
+      },
+      error: () => { }
     });
   }
 
@@ -110,7 +115,10 @@ export class Parts implements OnInit {
     });
   }
 
-  onCompanyChange(): void {
+  onCompanyChange(companyId?: number | null): void {
+    const id = companyId !== undefined ? companyId : this.form.companyId;
+    this.form.companyId = id;
+    this.selectedCompanyId.set(id);
     const first = this.companyProfiles()[0];
     this.form.profileId = first ? first.id : null;
   }
@@ -128,7 +136,7 @@ export class Parts implements OnInit {
       unitPrice: 0,
       imageUrl: ''
     };
-    this.onCompanyChange();
+    this.onCompanyChange(defaultCompanyId);
     this.modalError.set('');
     this.isModalOpen.set(true);
   }
@@ -145,6 +153,7 @@ export class Parts implements OnInit {
       unitPrice: p.unitPrice ?? 0,
       imageUrl: p.imageUrl ?? ''
     };
+    this.selectedCompanyId.set(p.companyId);
     this.modalError.set('');
     this.isModalOpen.set(true);
   }
@@ -155,8 +164,29 @@ export class Parts implements OnInit {
     this.modalError.set('');
   }
 
+  openInfoModal(p: any): void {
+    this.selectedPartInfo.set(p);
+  }
+
+  closeInfoModal(): void {
+    this.selectedPartInfo.set(null);
+  }
+
+  editFromInfoModal(p: any): void {
+    this.closeInfoModal();
+    this.openEditModal(p);
+  }
+
+  getCompanyName(companyId: number): string {
+    return this.companies().find(c => c.id === companyId)?.name || '-';
+  }
+
   @HostListener('document:keydown.escape')
   onEscape(): void {
+    if (this.selectedPartInfo()) {
+      this.closeInfoModal();
+      return;
+    }
     if (this.isModalOpen()) this.closeModal();
   }
 
