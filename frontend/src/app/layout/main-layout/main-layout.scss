@@ -233,3 +233,48 @@
   padding: 1.5rem 2rem;
   overflow-x: auto;
 }
+
+.sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: 245px;
+    transform: translateX(0);
+    transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 6px 0 24px rgba(15, 23, 42, 0.3);
+  }
+
+  .main-area {
+    margin-left: 0 !important;
+  }
+
+  .shell.collapsed {
+    .sidebar {
+      width: 245px;
+      transform: translateX(-100%);
+      box-shadow: none;
+    }
+
+    .main-area {
+      margin-left: 0;
+    }
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 90;
+  }
+
+  .topbar {
+    padding: 0 1rem;
+  }
+
+  .main-content {
+    padding: 1rem;
+  }
+}

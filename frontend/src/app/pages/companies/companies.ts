@@ -42,7 +42,6 @@ export class Companies implements OnInit {
     name: '',
     taxNumber: '',
     phone: '+90 ',
-    address: '',
     username: '',
     password: ''
   };
@@ -56,6 +55,8 @@ export class Companies implements OnInit {
       (c.name ?? '').toLowerCase().includes(q) ||
       (c.taxNumber ?? '').toLowerCase().includes(q) ||
       (c.phone ?? '').toLowerCase().includes(q) ||
+      (c.city ?? '').toLowerCase().includes(q) ||
+      (c.district ?? '').toLowerCase().includes(q) ||
       (c.users ?? []).some((u: any) => (u.username ?? '').toLowerCase().includes(q))
     );
   });
@@ -95,6 +96,14 @@ export class Companies implements OnInit {
     const formatted = this.formatPhone(input.value);
     this.form.phone = formatted;
     input.value = formatted;
+  }
+
+  // ===== ADRES GÖSTERİM YARDIMCISI =====
+  formatFullAddress(c: any): string {
+    const geo = [c?.city, c?.district, c?.neighborhood].filter(Boolean).join(' / ');
+    const detail = c?.addressDetail?.trim();
+    if (geo && detail) return `${geo}, ${detail}`;
+    return geo || detail || '-';
   }
 
   // ===== İL / İLÇE / MAHALLE API =====
@@ -156,18 +165,6 @@ export class Companies implements OnInit {
     }
   }
 
-  private buildAddress(): string | null {
-    const provinceName = this.provinces().find(p => p.id === this.selectedProvinceId())?.name ?? '';
-    const districtName = this.districts().find(d => d.id === this.selectedDistrictId())?.name ?? '';
-    const neighborhood = this.selectedNeighborhood();
-    const detail = this.addressDetail().trim();
-
-    const parts = [provinceName, districtName, neighborhood].filter(Boolean);
-    const base = parts.join(' / ');
-    if (base && detail) return `${base}, ${detail}`;
-    return base || detail || null;
-  }
-
   // ===== FİRMA CRUD =====
   loadCompanies(): void {
     this.loading.set(true);
@@ -190,7 +187,6 @@ export class Companies implements OnInit {
       name: '',
       taxNumber: '',
       phone: '+90 ',
-      address: '',
       username: '',
       password: ''
     };
@@ -204,24 +200,41 @@ export class Companies implements OnInit {
     this.isModalOpen.set(true);
   }
 
-  openEditModal(c: any): void {
+  async openEditModal(c: any): Promise<void> {
     this.editingId.set(c.id);
     this.form = {
       name: c.name ?? '',
       taxNumber: c.taxNumber ?? '',
       phone: c.phone ? this.formatPhone(c.phone) : '+90 ',
-      address: c.address ?? '',
       username: c.users?.[0]?.username ?? '',
       password: ''
     };
+
     this.selectedProvinceId.set(null);
     this.selectedDistrictId.set(null);
     this.selectedNeighborhood.set(null);
-    this.addressDetail.set(c.address ?? '');
     this.districts.set([]);
     this.neighborhoods.set([]);
+    this.addressDetail.set(c.addressDetail ?? '');
     this.modalError.set('');
     this.isModalOpen.set(true);
+
+    // Kayıtlı İl / İlçe / Mahalle varsa dropdown'ları doldurup seçili getir
+    if (c.city) {
+      const province = this.provinces().find(p => p.name === c.city);
+      if (province) {
+        await this.onProvinceChange(province.id);
+        if (c.district) {
+          const district = this.districts().find(d => d.name === c.district);
+          if (district) {
+            await this.onDistrictChange(district.id);
+            if (c.neighborhood) {
+              this.selectedNeighborhood.set(c.neighborhood);
+            }
+          }
+        }
+      }
+    }
   }
 
   closeModal(): void {
@@ -271,32 +284,35 @@ export class Companies implements OnInit {
     }
 
     const phoneDigits = this.form.phone.replace(/\D/g, '');
-    // "90" ülke kodu + 10 hane = 12 rakam olmalı
     if (phoneDigits.length !== 12) {
       this.modalError.set('Lütfen geçerli bir telefon numarası giriniz (+90 5XX XXX XX XX).');
       return;
     }
 
     const phoneClean = this.form.phone.trim();
-
-    const fullAddress = this.buildAddress();
+    const cityName = this.provinces().find(p => p.id === this.selectedProvinceId())?.name ?? null;
+    const districtName = this.districts().find(d => d.id === this.selectedDistrictId())?.name ?? null;
+    const neighborhoodName = this.selectedNeighborhood() || null;
+    const detailClean = this.addressDetail().trim() || null;
 
     this.saving.set(true);
     this.modalError.set('');
     this.message.set('');
 
+    const payload = {
+      name: this.form.name.trim(),
+      taxNumber: this.form.taxNumber.trim() || null,
+      phone: phoneClean,
+      city: cityName,
+      district: districtName,
+      neighborhood: neighborhoodName,
+      addressDetail: detailClean
+    };
+
     const req$ = id
-      ? this.http.put<any>(`${this.apiUrl}/companies/${id}`, {
-        name: this.form.name.trim(),
-        taxNumber: this.form.taxNumber.trim() || null,
-        phone: phoneClean,
-        address: fullAddress
-      })
+      ? this.http.put<any>(`${this.apiUrl}/companies/${id}`, payload)
       : this.http.post<any>(`${this.apiUrl}/companies`, {
-        name: this.form.name.trim(),
-        taxNumber: this.form.taxNumber.trim() || null,
-        phone: phoneClean,
-        address: fullAddress,
+        ...payload,
         username: this.form.username.trim(),
         password: this.form.password
       });

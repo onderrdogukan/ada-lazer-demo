@@ -13,12 +13,24 @@ import { AuthService } from '../../services/auth.service';
 export class MainLayout {
   auth = inject(AuthService);
   user = signal(this.auth.getUser());
-  isSidebarCollapsed = signal(localStorage.getItem('sidebarCollapsed') === 'true');
+  isSidebarCollapsed = signal(
+    window.innerWidth <= 768
+      ? true
+      : localStorage.getItem('sidebarCollapsed') === 'true'
+  );
 
   toggleSidebar(): void {
     const next = !this.isSidebarCollapsed();
     this.isSidebarCollapsed.set(next);
-    localStorage.setItem('sidebarCollapsed', String(next));
+    if (window.innerWidth > 768) {
+      localStorage.setItem('sidebarCollapsed', String(next));
+    }
+  }
+
+  closeOnMobile(): void {
+    if (window.innerWidth <= 768) {
+      this.isSidebarCollapsed.set(true);
+    }
   }
 
   logout(): void {

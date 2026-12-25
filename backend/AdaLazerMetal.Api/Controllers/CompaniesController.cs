@@ -22,7 +22,10 @@ public class CompaniesController : ControllerBase
         string Name,
         string? TaxNumber,
         string Phone,
-        string? Address,
+        string? City,
+        string? District,
+        string? Neighborhood,
+        string? AddressDetail,
         string Username,
         string Password
     );
@@ -31,7 +34,10 @@ public class CompaniesController : ControllerBase
         string Name,
         string? TaxNumber,
         string Phone,
-        string? Address
+        string? City,
+        string? District,
+        string? Neighborhood,
+        string? AddressDetail
     );
 
     // Tüm firmalarý ve kullanýcý/stok/sipariþ sayýlarýný getir
@@ -47,7 +53,10 @@ public class CompaniesController : ControllerBase
                 c.Name,
                 c.TaxNumber,
                 c.Phone,
-                c.Address,
+                c.City,
+                c.District,
+                c.Neighborhood,
+                c.AddressDetail,
                 c.CreatedAt,
                 UserCount = c.Users.Count,
                 ProfileCount = c.Profiles.Count,
@@ -84,7 +93,10 @@ public class CompaniesController : ControllerBase
             Name = request.Name.Trim(),
             TaxNumber = string.IsNullOrWhiteSpace(request.TaxNumber) ? null : request.TaxNumber.Trim(),
             Phone = request.Phone.Trim(),
-            Address = string.IsNullOrWhiteSpace(request.Address) ? null : request.Address.Trim()
+            City = string.IsNullOrWhiteSpace(request.City) ? null : request.City.Trim(),
+            District = string.IsNullOrWhiteSpace(request.District) ? null : request.District.Trim(),
+            Neighborhood = string.IsNullOrWhiteSpace(request.Neighborhood) ? null : request.Neighborhood.Trim(),
+            AddressDetail = string.IsNullOrWhiteSpace(request.AddressDetail) ? null : request.AddressDetail.Trim(),
         };
 
         var user = new User
@@ -126,8 +138,10 @@ public class CompaniesController : ControllerBase
         company.Name = request.Name.Trim();
         company.TaxNumber = string.IsNullOrWhiteSpace(request.TaxNumber) ? null : request.TaxNumber.Trim();
         company.Phone = request.Phone.Trim();
-        company.Address = string.IsNullOrWhiteSpace(request.Address) ? null : request.Address.Trim();
-
+        company.City = string.IsNullOrWhiteSpace(request.City) ? null : request.City.Trim();
+        company.District = string.IsNullOrWhiteSpace(request.District) ? null : request.District.Trim();
+        company.Neighborhood = string.IsNullOrWhiteSpace(request.Neighborhood) ? null : request.Neighborhood.Trim();
+        company.AddressDetail = string.IsNullOrWhiteSpace(request.AddressDetail) ? null : request.AddressDetail.Trim();
         await _db.SaveChangesAsync();
 
         return Ok(new { message = "Firma bilgileri güncellendi." });

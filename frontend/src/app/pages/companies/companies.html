@@ -271,7 +271,7 @@
 
         <div class="info-item full">
           <span class="info-label">Adres</span>
-          <span class="info-value">{{ info.address || 'Adres belirtilmedi' }}</span>
+          <span class="info-value">{{ formatFullAddress(info) !== '-' ? formatFullAddress(info) : 'Adres belirtilmedi' }}</span>
         </div>
 
         <div class="info-item">

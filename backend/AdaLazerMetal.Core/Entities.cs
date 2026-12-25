@@ -6,7 +6,10 @@ public class Company
     public string Name { get; set; } = string.Empty;
     public string? TaxNumber { get; set; }
     public string Phone { get; set; } = string.Empty;
-    public string? Address { get; set; }
+    public string? City { get; set; }          // Ýl
+    public string? District { get; set; }      // Ýlçe
+    public string? Neighborhood { get; set; }  // Mahalle
+    public string? AddressDetail { get; set; } // Sokak, Cadde, Bina No vb.
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public ICollection<User> Users { get; set; } = new List<User>();
