@@ -1,0 +1,48 @@
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <span>Toplam Sipariş</span>
+    <strong>{{ orders().length }}</strong>
+  </div>
+  <div class="kpi-card">
+    <span>Toplam Borç</span>
+    <strong>{{ ledger()?.totalDebit ?? 0 | number:'1.2-2' }} ₺</strong>
+  </div>
+  <div class="kpi-card">
+    <span>Toplam Alacak</span>
+    <strong>{{ ledger()?.totalCredit ?? 0 | number:'1.2-2' }} ₺</strong>
+  </div>
+  <div class="kpi-card highlight">
+    <span>Güncel Bakiye</span>
+    <strong>{{ ledger()?.balance ?? 0 | number:'1.2-2' }} ₺</strong>
+  </div>
+</div>
+
+<section class="panel">
+  <h3>Sipariş Kuyruğu</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Sipariş No</th>
+        <th>Firma</th>
+        <th>Durum</th>
+        <th>Kuyruk</th>
+        <th>Tahmini Süre</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (order of orders(); track order.id) {
+        <tr>
+          <td><strong>{{ order.orderNo }}</strong></td>
+          <td>{{ order.companyName }}</td>
+          <td><span class="status">{{ order.status }}</span></td>
+          <td>{{ order.queuePosition ?? '-' }}</td>
+          <td>{{ (order.estimatedDurationSeconds / 60) | number:'1.0-0' }} dk</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" style="text-align:center; color:#64748b;">Henüz sipariş yok.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>

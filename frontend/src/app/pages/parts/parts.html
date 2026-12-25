@@ -1,0 +1,225 @@
+<div class="page-header">
+    <div>
+        <h2>Parçalarım</h2>
+        <p class="subtitle">Firmalara özel kesim parçalarını, bağlı profilleri ve birim fiyatlarını yönetin.</p>
+    </div>
+    <div class="header-actions">
+        <button type="button" class="btn-icon-refresh" (click)="loadParts()" [disabled]="loading()" title="Yenile"
+            aria-label="Yenile">
+            <svg [class.spin]="loading()" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                <polyline points="21 3 21 9 15 9"></polyline>
+            </svg>
+        </button>
+        @if (user()?.role === 'Admin') {
+        <button class="btn-primary" (click)="openModal()">+ Yeni Parça Ekle</button>
+        }
+    </div>
+</div>
+
+@if (message()) {
+<div class="alert success">{{ message() }}</div>
+}
+@if (error()) {
+<div class="alert error">{{ error() }}</div>
+}
+
+<section class="panel">
+    <!-- ÜST ARAMA ÇUBUĞU -->
+    <div class="table-toolbar">
+        <div class="toolbar-title">
+            <strong>Parça Kalemleri</strong>
+            <span>({{ filteredParts().length }} / {{ totalCount() }} kalem)</span>
+        </div>
+
+        <div class="toolbar-controls">
+            <div class="search-box">
+                <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" placeholder="Parça, kod veya profil ara..." [ngModel]="searchQuery()"
+                    (ngModelChange)="searchQuery.set($event)" />
+            </div>
+        </div>
+    </div>
+
+    @if (loading()) {
+    <p class="muted">Yükleniyor...</p>
+    } @else {
+    <div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th>Parça Adı & Kod</th>
+                <th>Müşteri Kodu</th>
+                <th>Bağlı Profil</th>
+                <th>Kesim Boyu (mm)</th>
+                <th>Birim Fiyat</th>
+                @if (user()?.role === 'Admin') {
+                <th class="col-actions">İşlem</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @for (p of filteredParts(); track p.id) {
+            <tr>
+                <td>
+                    <div class="profile-cell">
+                        <strong class="profile-name">{{ p.name }}</strong>
+                        <span class="profile-code">{{ p.internalCode }}</span>
+                    </div>
+                </td>
+                <td>{{ p.customerPartCode || '-' }}</td>
+                <td>
+                    <div class="profile-cell">
+                        <span class="profile-name">{{ p.profileSpec }}</span>
+                        <span class="profile-code">{{ p.profileCode }}</span>
+                    </div>
+                </td>
+                <td><strong>{{ p.lengthMm }}</strong></td>
+                <td>{{ p.unitPrice | number:'1.2-2' }} ₺</td>
+                @if (user()?.role === 'Admin') {
+                <td class="col-actions">
+                    <div class="action-btns">
+                        <button type="button" class="btn-icon-action edit" title="Düzenle" (click)="openEditModal(p)">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 20h9"></path>
+                                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                            </svg>
+                            <span>Düzenle</span>
+                        </button>
+                        <button type="button" class="btn-icon-action delete" title="Sil" (click)="deletePart(p.id)">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 6h18"></path>
+                                <path d="M8 6V4h8v2"></path>
+                                <path d="M19 6l-1 14H6L5 6"></path>
+                                <path d="M10 11v6"></path>
+                                <path d="M14 11v6"></path>
+                            </svg>
+                            <span>Sil</span>
+                        </button>
+                    </div>
+                </td>
+                }
+            </tr>
+            } @empty {
+            <tr>
+                <td [attr.colspan]="user()?.role === 'Admin' ? 6 : 5" class="empty">
+                    Aramaya uygun parça bulunamadı.
+                </td>
+            </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+    }
+</section>
+
+<!-- EKLEME / DÜZENLEME MODALI -->
+@if (isModalOpen()) {
+<div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header dark">
+            <h3>{{ editingId() ? 'Parça Kalemini Düzenle' : 'Yeni Parça Kalemi' }}</h3>
+            <button class="close-btn light" type="button" (click)="closeModal()">×</button>
+        </div>
+
+        <form (ngSubmit)="savePart()">
+            <div class="modal-body">
+                @if (modalError()) {
+                <div class="alert error">{{ modalError() }}</div>
+                }
+
+                @if (user()?.role === 'Admin' && !editingId()) {
+                <div class="field" style="margin-bottom: 1rem;">
+                    <label>Firma *</label>
+                    <ng-select [items]="companies()" bindLabel="name" bindValue="id" [(ngModel)]="form.companyId"
+                        (change)="onCompanyChange()" name="companyId" placeholder="Firma ara veya seç..."
+                        [clearable]="false" [searchable]="true">
+                    </ng-select>
+                </div>
+                }
+
+                <!-- BÖLÜM 1 -->
+                <div class="section-box">
+                    <div class="section-title">
+                        <span class="step-badge">1</span>
+                        <span>PARÇA KİMLİĞİ & BAĞLI PROFİL</span>
+                    </div>
+
+                    <div class="field" style="margin-bottom: 0.75rem;">
+                        <label>Bağlı Profil *</label>
+                        <ng-select [items]="companyProfiles()" bindLabel="displayLabel" bindValue="id"
+                            [(ngModel)]="form.profileId" name="profileId" placeholder="Profil seçin..."
+                            [clearable]="false" [searchable]="true">
+                        </ng-select>
+                    </div>
+
+                    <div class="grid-2">
+                        @if (editingId()) {
+                        <div class="field">
+                            <label>İç Kod (Otomatik)</label>
+                            <input type="text" [value]="form.internalCode" disabled
+                                style="background:#f8fafc; color:#64748b;" />
+                        </div>
+                        }
+
+                        <div class="field" [style.grid-column]="editingId() ? 'auto' : '1 / -1'">
+                            <label>Müşteri Parça Kodu (Opsiyonel)</label>
+                            <input type="text" [(ngModel)]="form.customerPartCode" name="customerPartCode"
+                                placeholder="Örn: XYZ-KSK-01 (Varsa girin)" />
+                        </div>
+                    </div>
+
+                    <div class="field" style="margin-top: 0.75rem;">
+                        <label>Parça Adı *</label>
+                        <input type="text" [(ngModel)]="form.name" name="name" placeholder="Örn: Ön Taşıyıcı Kol" />
+                    </div>
+                </div>
+
+                <!-- BÖLÜM 2 -->
+                <div class="section-box">
+                    <div class="section-title">
+                        <span class="step-badge">2</span>
+                        <span>ÖLÇÜ & FİYAT BİLGİLERİ</span>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="field">
+                            <label>Kesim Boyu (mm) *</label>
+                            <input type="number" [(ngModel)]="form.lengthMm" name="lengthMm" />
+                        </div>
+
+                        <div class="field">
+                            <label>Birim Fiyat (₺)</label>
+                            <input type="number" step="0.01" [(ngModel)]="form.unitPrice" name="unitPrice" />
+                        </div>
+                    </div>
+
+                    <div class="field" style="margin-top: 0.75rem;">
+                        <label>Görsel URL (Opsiyonel)</label>
+                        <input type="text" [(ngModel)]="form.imageUrl" name="imageUrl" placeholder="https://..." />
+                    </div>
+                </div>
+
+                <div class="preview-bar">
+                    <span>{{ editingId() ? 'Güncellenecek Kayıt:' : 'Oluşturulacak Kayıt:' }}</span>
+                    <strong>{{ previewText }}</strong>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" (click)="closeModal()">İptal</button>
+                <button type="submit" class="btn-primary-dark" [disabled]="saving()">
+                    {{ saving() ? 'Kaydediliyor...' : (editingId() ? 'Güncelle' : 'Kaydet') }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+}

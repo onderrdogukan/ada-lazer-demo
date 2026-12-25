@@ -1,0 +1,189 @@
+namespace AdaLazerMetal.Core;
+
+public class Company
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string? TaxNumber { get; set; }
+    public string? Phone { get; set; }
+    public string? Address { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public ICollection<User> Users { get; set; } = new List<User>();
+    public ICollection<Profile> Profiles { get; set; } = new List<Profile>();
+    public ICollection<Product> Products { get; set; } = new List<Product>();
+    public ICollection<Part> Parts { get; set; } = new List<Part>();
+    public ICollection<Order> Orders { get; set; } = new List<Order>();
+    public ICollection<Shipment> Shipments { get; set; } = new List<Shipment>();
+    public ICollection<LedgerTransaction> LedgerTransactions { get; set; } = new List<LedgerTransaction>();
+    public ICollection<AppFile> Files { get; set; } = new List<AppFile>();
+}
+
+public class User
+{
+    public int Id { get; set; }
+    public int? CompanyId { get; set; } // Admin için null
+    public Company? Company { get; set; }
+
+    public string Username { get; set; } = string.Empty;
+    public string PasswordHash { get; set; } = string.Empty;
+    public UserRole Role { get; set; }
+    public bool IsActive { get; set; } = true;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
+public class Profile
+{
+    public int Id { get; set; }
+    public int CompanyId { get; set; }
+    public Company Company { get; set; } = null!;
+
+    public string Code { get; set; } = string.Empty;         // Örn: PR-1001
+    public string ProfileSpec { get; set; } = string.Empty;  // Örn: 30x30-1,5_6000_Clk
+    public int LengthMm { get; set; } = 6000;
+    public decimal UnitWeightKg { get; set; }
+    public int SentBars { get; set; }                        // Gelen boy
+    public int UsedBars { get; set; }                        // Kullanýlan boy
+    public int ReservedBars { get; set; }                    // Sipariþlere ayrýlan boy
+
+    public ICollection<ProfileEntry> Entries { get; set; } = new List<ProfileEntry>();
+}
+
+public class ProfileEntry
+{
+    public int Id { get; set; }
+    public int CompanyId { get; set; }
+    public int ProfileId { get; set; }
+    public Profile Profile { get; set; } = null!;
+
+    public int BarCount { get; set; }
+    public decimal TotalWeightKg { get; set; }
+    public string? Description { get; set; }
+    public DateTime EntryDate { get; set; } = DateTime.UtcNow;
+}
+
+public class Product
+{
+    public int Id { get; set; }
+    public int CompanyId { get; set; }
+    public Company Company { get; set; } = null!;
+
+    public string CustomerProductCode { get; set; } = string.Empty;
+    public string InternalCode { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string? Description { get; set; }
+    public decimal UnitPrice { get; set; }
+    public string? ImageUrl { get; set; }
+
+    public ICollection<ProductPart> ProductParts { get; set; } = new List<ProductPart>();
+}
+
+public class Part
+{
+    public int Id { get; set; }
+    public int CompanyId { get; set; }
+    public Company Company { get; set; } = null!;
+
+    public int ProfileId { get; set; }
+    public Profile Profile { get; set; } = null!;
+
+    public string CustomerPartCode { get; set; } = string.Empty;
+    public string InternalCode { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public int LengthMm { get; set; }
+    public decimal UnitPrice { get; set; }
+    public string? ImageUrl { get; set; }
+
+    public ICollection<ProductPart> ProductParts { get; set; } = new List<ProductPart>();
+}
+
+public class ProductPart
+{
+    public int Id { get; set; }
+    public int ProductId { get; set; }
+    public Product Product { get; set; } = null!;
+
+    public int PartId { get; set; }
+    public Part Part { get; set; } = null!;
+
+    public int QuantityPerProduct { get; set; }
+}
+
+public class Order
+{
+    public int Id { get; set; }
+    public int CompanyId { get; set; }
+    public Company Company { get; set; } = null!;
+
+    public string OrderNo { get; set; } = string.Empty;
+    public OrderStatus Status { get; set; } = OrderStatus.PendingApproval;
+    public int? QueuePosition { get; set; }
+    public int EstimatedDurationSeconds { get; set; }
+    public DateTime? EstimatedFinishAt { get; set; }
+    public int CuttingProgressPercent { get; set; } // 0 - 100
+
+    public int CreatedByUserId { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public ICollection<OrderItem> Items { get; set; } = new List<OrderItem>();
+    public ICollection<Shipment> Shipments { get; set; } = new List<Shipment>();
+}
+
+public class OrderItem
+{
+    public int Id { get; set; }
+    public int OrderId { get; set; }
+    public Order Order { get; set; } = null!;
+
+    public int ProductId { get; set; }
+    public Product Product { get; set; } = null!;
+
+    public int Quantity { get; set; }
+    public int TotalPartCount { get; set; }
+}
+
+public class Shipment
+{
+    public int Id { get; set; }
+    public int CompanyId { get; set; }
+    public Company Company { get; set; } = null!;
+
+    public int OrderId { get; set; }
+    public Order Order { get; set; } = null!;
+
+    public string ShipmentNo { get; set; } = string.Empty;
+    public decimal NetWeightKg { get; set; }
+    public string? PdfUrl { get; set; }
+    public DateTime ShippedAt { get; set; } = DateTime.UtcNow;
+}
+
+public class LedgerTransaction
+{
+    public int Id { get; set; }
+    public int CompanyId { get; set; }
+    public Company Company { get; set; } = null!;
+
+    public LedgerTransactionType Type { get; set; }
+    public string ReferenceNo { get; set; } = string.Empty;
+    public string? PaymentMethod { get; set; } // Banka, Nakit vb.
+    public string? Description { get; set; }
+    public decimal Debit { get; set; }           // Borç
+    public decimal Credit { get; set; }          // Alacak / Ödeme
+    public decimal? SubtotalExclVat { get; set; }
+    public DateTime TransactionDate { get; set; } = DateTime.UtcNow;
+}
+
+public class AppFile
+{
+    public int Id { get; set; }
+    public int CompanyId { get; set; }
+    public Company Company { get; set; } = null!;
+
+    public FileCategory Category { get; set; }
+    public string OriginalFileName { get; set; } = string.Empty;
+    public string StoragePath { get; set; } = string.Empty;
+    public string ContentType { get; set; } = string.Empty;
+    public long SizeBytes { get; set; }
+    public int UploadedByUserId { get; set; }
+    public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
+}

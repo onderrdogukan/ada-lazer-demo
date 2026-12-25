@@ -1,0 +1,38 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <h2>Ada Lazer Metal</h2>
+    </div>
+
+    <nav class="menu">
+      <a routerLink="/dashboard" routerLinkActive="active">📊 Genel Bakış</a>
+
+      @if (user()?.role === 'Admin') {
+        <a routerLink="/companies" routerLinkActive="active">🏢 Firmalar</a>
+      }
+
+      <a routerLink="/profiles" routerLinkActive="active">📏 Profil Stoklarım</a>
+      <a routerLink="/parts" routerLinkActive="active">🔩 Parçalarım</a>
+      <a routerLink="/products" routerLinkActive="active">📦 Ürünlerim (BOM)</a>
+      <a routerLink="/orders" routerLinkActive="active">⚙️ Siparişlerim</a>
+      <a routerLink="/shipments" routerLinkActive="active">🚚 Sevkiyatlarım</a>
+      <a routerLink="/ledger" routerLinkActive="active">💳 Cari Hesap</a>
+      <a routerLink="/files" routerLinkActive="active">📁 Dosyalarım</a>
+    </nav>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="page-label">B2B ERP Paneli</div>
+      <div class="user-controls">
+        <span class="role-badge">{{ user()?.role || 'User' }}</span>
+        <span class="user-name">{{ user()?.username }}</span>
+        <button (click)="logout()">Çıkış Yap</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>
