@@ -386,6 +386,33 @@ table {
   font-weight: 600;
 }
 
+.readonly-field {
+  height: 38px;
+  padding: 0 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  color: #334155;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: not-allowed;
+
+  svg {
+    color: #64748b;
+    flex-shrink: 0;
+  }
+
+  .readonly-hint {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: #94a3b8;
+    font-weight: 400;
+  }
+}
+
 .preview-bar {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
@@ -733,6 +760,7 @@ table {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -742,6 +770,7 @@ table {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -752,6 +781,7 @@ table {
     opacity: 0;
     transform: translateY(10px) scale(0.98);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);

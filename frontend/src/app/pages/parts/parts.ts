@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AuthService } from '../../services/auth.service';
+import { ConfirmService } from '../../services/confirm.service';
 
 @Component({
   selector: 'app-parts',
@@ -14,6 +15,7 @@ import { AuthService } from '../../services/auth.service';
 })
 export class Parts implements OnInit {
   private http = inject(HttpClient);
+  private confirmService = inject(ConfirmService);
   private auth = inject(AuthService);
   private readonly apiUrl = 'http://localhost:5078/api';
 
@@ -113,6 +115,11 @@ export class Parts implements OnInit {
         this.error.set(err.error?.message || 'Parçalar yüklenemedi.');
       }
     });
+  }
+
+  getSelectedCompanyName(): string {
+    const c = this.companies().find(x => x.id === this.form.companyId);
+    return c?.name ?? 'Firma';
   }
 
   onCompanyChange(companyId?: number | null): void {
@@ -237,8 +244,15 @@ export class Parts implements OnInit {
     });
   }
 
-  deletePart(id: number): void {
-    if (!confirm('Bu parçayı silmek istediğinize emin misiniz?')) return;
+  async deletePart(id: number): Promise<void> {
+    const ok = await this.confirmService.confirm({
+      title: 'Parçayı Sil',
+      message: 'Bu parçayı silmek istediğinize emin misiniz?',
+      confirmText: 'Evet, Sil',
+      cancelText: 'İptal',
+      danger: true
+    });
+    if (!ok) return;
 
     this.http.delete(`${this.apiUrl}/parts/${id}`).subscribe({
       next: () => {

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { ConfirmService } from '../../services/confirm.service';
 
 @Component({
   selector: 'app-companies',
@@ -13,6 +14,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 })
 export class Companies implements OnInit {
   private http = inject(HttpClient);
+  private confirmService = inject(ConfirmService);
   private readonly apiUrl = 'http://localhost:5078/api';
   private readonly geoApiUrl = '/turkiye-api';
 
@@ -331,17 +333,24 @@ export class Companies implements OnInit {
     });
   }
 
-  deleteCompany(id: number): void {
-    if (!confirm('Bu firmayı ve bağlı kullanıcı hesabını silmek istediğinize emin misiniz?')) return;
+  async deleteCompany(company: any): Promise<void> {
+  const ok = await this.confirmService.confirm({
+    title: 'Firmayı Sil',
+    message: 'Bu firmayı ve bağlı kullanıcı hesabını silmek istediğinize emin misiniz?',
+    confirmText: 'Evet, Sil',
+    cancelText: 'İptal',
+    danger: true
+  });
+  if (!ok) return;
 
-    this.http.delete(`${this.apiUrl}/companies/${id}`).subscribe({
-      next: () => {
-        this.message.set('Firma silindi.');
-        this.loadCompanies();
-      },
-      error: (err) => {
-        this.error.set(err.error?.message || 'Firma silinemedi.');
-      }
-    });
-  }
+  this.http.delete(`${this.apiUrl}/companies/${company.id}`).subscribe({
+    next: () => {
+      this.message.set('Firma silindi.');
+      this.loadCompanies();
+    },
+    error: (err) => {
+      this.error.set(err.error?.message || 'Firma silinemedi.');
+    }
+  });
+}
 }

@@ -1,1 +1,336 @@
-<p>products works!</p>
+<div class="page-header">
+    <div>
+        <h2>Ürünlerim (BOM)</h2>
+        <p class="subtitle">Ürün kartlarını ve her ürüne ait alt parça reçetelerini (Bill of Materials) yönetin.</p>
+    </div>
+    <div class="header-actions">
+        <button type="button" class="btn-icon-refresh" (click)="loadProducts()" [disabled]="loading()" title="Yenile"
+            aria-label="Yenile">
+            <svg [class.spin]="loading()" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                <polyline points="21 3 21 9 15 9"></polyline>
+            </svg>
+        </button>
+        @if (isAdmin()) {
+        <button class="btn-primary" (click)="openModal()">+ Yeni Ürün Ekle</button>
+        }
+    </div>
+</div>
+
+@if (message()) {
+<div class="alert success">{{ message() }}</div>
+}
+@if (error()) {
+<div class="alert error">{{ error() }}</div>
+}
+
+<section class="panel">
+    <div class="table-toolbar">
+        <div class="toolbar-title">
+            <strong>Kayıtlı Ürünler</strong>
+            <span>({{ filteredProducts().length }} / {{ totalCount() }} ürün)</span>
+        </div>
+
+        <div class="toolbar-controls">
+            @if (isAdmin()) {
+            <ng-select class="company-filter" [items]="companies()" bindLabel="name" bindValue="id"
+                placeholder="Tüm Firmalar" [clearable]="true" [searchable]="true" notFoundText="Firma bulunamadı"
+                [ngModel]="filterCompanyId()" (ngModelChange)="filterCompanyId.set($event || null)">
+            </ng-select>
+            }
+
+            <div class="search-box">
+                <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" placeholder="Ürün adı, iç kod veya müşteri kodu ara..." [ngModel]="searchQuery()"
+                    (ngModelChange)="searchQuery.set($event)" />
+            </div>
+        </div>
+    </div>
+
+    @if (loading()) {
+    <p class="muted">Yükleniyor...</p>
+    } @else {
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Ürün Adı & Kodu</th>
+                    @if (isAdmin()) {
+                    <th>Firma</th>
+                    }
+                    <th>Müşteri Kodu</th>
+                    <th>Parça Çeşidi</th>
+                    <th>Toplam Parça</th>
+                    <th>Birim Fiyat</th>
+                    <th class="col-actions">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (p of filteredProducts(); track p.id) {
+                <tr>
+                    <td>
+                        <div class="company-name-row">
+                            <div class="profile-cell">
+                                <strong class="profile-name">{{ p.name }}</strong>
+                                <span class="profile-code">{{ p.internalCode }}</span>
+                            </div>
+                            <button type="button" class="btn-info-icon" title="Ürün ve BOM detaylarını gör"
+                                aria-label="Ürün ve BOM detaylarını gör" (click)="openInfoModal(p)">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                    @if (isAdmin()) {
+                    <td>{{ p.companyName || '-' }}</td>
+                    }
+                    <td>{{ p.customerProductCode || '-' }}</td>
+                    <td><span class="badge ok">{{ p.parts?.length ?? 0 }} çeşit</span></td>
+                    <td><strong>{{ p.totalPartCountPerProduct ?? 0 }} adet</strong></td>
+                    <td>{{ p.unitPrice | number:'1.2-2' }} ₺</td>
+                    <td class="col-actions">
+                        @if (isAdmin()) {
+                        <div class="action-btns">
+                            <button type="button" class="btn-icon-action edit" title="Düzenle"
+                                (click)="openEditModal(p)">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 20h9"></path>
+                                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                                </svg>
+                                <span>Düzenle</span>
+                            </button>
+                            <button type="button" class="btn-icon-action delete" title="Sil"
+                                (click)="deleteProduct(p.id)">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 6h18"></path>
+                                    <path d="M8 6V4h8v2"></path>
+                                    <path d="M19 6l-1 14H6L5 6"></path>
+                                    <path d="M10 11v6"></path>
+                                    <path d="M14 11v6"></path>
+                                </svg>
+                                <span>Sil</span>
+                            </button>
+                        </div>
+                        } @else {
+                        <span class="muted">Görüntüleme</span>
+                        }
+                    </td>
+                </tr>
+                } @empty {
+                <tr>
+                    <td [attr.colspan]="isAdmin() ? 7 : 6" class="empty">Kayıtlı ürün bulunamadı.</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    }
+</section>
+
+<!-- EKLEME / DÜZENLEME MODALI -->
+@if (isModalOpen()) {
+<div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header dark">
+            <h3>{{ editingId() ? 'Ürün & Reçete Düzenle' : 'Yeni Ürün & Reçete (BOM)' }}</h3>
+            <button class="close-btn light" type="button" (click)="closeModal()">×</button>
+        </div>
+
+        <form (ngSubmit)="saveProduct()">
+            <div class="modal-body">
+                @if (modalError()) {
+                <div class="alert error">{{ modalError() }}</div>
+                }
+
+                <div class="section-box">
+                    <div class="section-title">
+                        <span class="step-badge">1</span>
+                        <span>ÜRÜN BİLGİLERİ</span>
+                    </div>
+
+                    <div class="field" style="margin-bottom: 0.75rem;">
+                        <label>Firma @if (!editingId()) { * }</label>
+
+                        @if (!editingId()) {
+                        <ng-select [items]="companies()" bindLabel="name" bindValue="id" placeholder="Firma seçiniz"
+                            [searchable]="true" [clearable]="true" notFoundText="Firma bulunamadı"
+                            [ngModel]="form.companyId" (ngModelChange)="onCompanyChange($event)" name="companyId">
+                        </ng-select>
+                        } @else {
+                        <div class="readonly-field" title="Ürünün bağlı olduğu firma değiştirilemez">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                            <span>{{ getSelectedCompanyName() }}</span>
+                            <span class="readonly-hint">Değiştirilemez</span>
+                        </div>
+                        }
+                    </div>
+
+                    <div class="grid-2" style="margin-bottom: 0.75rem;">
+                        @if (editingId()) {
+                        <div class="field">
+                            <label>İç Ürün Kodu</label>
+                            <div class="readonly-field" title="Sistem tarafından atanan iç kod değiştirilemez">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                                <span>{{ form.internalCode }}</span>
+                                <span class="readonly-hint">Otomatik</span>
+                            </div>
+                        </div>
+                        }
+
+                        <div class="field" [style.grid-column]="!editingId() ? '1 / -1' : 'auto'">
+                            <label>Müşteri Ürün Kodu</label>
+                            <input type="text" [(ngModel)]="form.customerProductCode" name="customerProductCode"
+                                placeholder="Örn: ABC-01 (Opsiyonel)" />
+                        </div>
+                    </div>
+
+                    <div class="grid-2" style="margin-bottom: 0.75rem;">
+                        <div class="field">
+                            <label>Ürün Adı *</label>
+                            <input type="text" [(ngModel)]="form.name" name="name"
+                                placeholder="Örn: Çelik Masa Şasesi" />
+                        </div>
+                        <div class="field">
+                            <label>Birim Fiyat (₺)</label>
+                            <input type="number" step="0.01" min="0" [(ngModel)]="form.unitPrice" name="unitPrice" />
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>Açıklama</label>
+                        <input type="text" [(ngModel)]="form.description" name="description"
+                            placeholder="Opsiyonel açıklama" />
+                    </div>
+                </div>
+
+                <div class="section-box">
+                    <div class="section-title"
+                        style="justify-content: space-between; display: flex; align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <span class="step-badge">2</span>
+                            <span>ALT PARÇA REÇETESİ (BOM)</span>
+                        </div>
+                        <button type="button" class="btn-secondary" (click)="addBomRow()"
+                            [disabled]="!selectedCompanyId()">
+                            + Parça Ekle
+                        </button>
+                    </div>
+
+                    @for (row of bomRows(); track $index) {
+                    <div class="bom-row">
+                        <ng-select [items]="availablePartsForCompany()" bindLabel="name" bindValue="id"
+                            placeholder="Parça seçiniz" [searchable]="true" [clearable]="true"
+                            notFoundText="Bu firmaya ait parça bulunamadı"
+                            [disabled]="!selectedCompanyId()" [(ngModel)]="row.partId" [name]="'partId_' + $index">
+                        </ng-select>
+                        <input type="number" class="bom-qty-input" min="1" [(ngModel)]="row.quantityPerProduct"
+                            [name]="'qty_' + $index" placeholder="Adet" />
+                        <button type="button" class="btn-bom-remove" title="Satırı kaldır"
+                            (click)="removeBomRow($index)">
+                            ×
+                        </button>
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" (click)="closeModal()">İptal</button>
+                <button type="submit" class="btn-primary-dark" [disabled]="saving()">
+                    {{ saving() ? 'Kaydediliyor...' : (editingId() ? 'Güncelle' : 'Kaydet') }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+}
+
+<!-- ÜRÜN & BOM DETAY MODALI -->
+@if (selectedProductInfo(); as info) {
+<div class="modal-backdrop" (click)="closeInfoModal()">
+    <div class="modal-card modal-info" (click)="$event.stopPropagation()">
+        <div class="modal-header dark">
+            <h3>Ürün & Reçete (BOM) Detayları</h3>
+            <button class="close-btn light" type="button" (click)="closeInfoModal()">×</button>
+        </div>
+
+        <div class="modal-body">
+            <div class="info-hero">
+                <h4>{{ info.name }}</h4>
+                <span class="badge ok">{{ info.internalCode }}</span>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Müşteri Kodu</span>
+                    <span class="info-value">{{ info.customerProductCode || 'Belirtilmedi' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Birim Fiyat</span>
+                    <span class="info-value">{{ info.unitPrice | number:'1.2-2' }} ₺</span>
+                </div>
+                <div class="info-item full">
+                    <span class="info-label">Açıklama</span>
+                    <span class="info-value">{{ info.description || 'Açıklama yok' }}</span>
+                </div>
+            </div>
+
+            <div class="section-box" style="margin-top: 1rem;">
+                <div class="section-title">
+                    <span>REÇETEDEKİ PARÇALAR ({{ info.totalPartCountPerProduct ?? 0 }} toplam adet)</span>
+                </div>
+                @if (info.parts?.length) {
+                <table>
+                    <thead>
+                        <tr>
+                            <th>İç Kod</th>
+                            <th>Parça Adı</th>
+                            <th>Boy (mm)</th>
+                            <th>Adet / Ürün</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (part of info.parts; track part.partId) {
+                        <tr>
+                            <td><strong>{{ part.internalCode }}</strong></td>
+                            <td>{{ part.name }}</td>
+                            <td>{{ part.lengthMm }} mm</td>
+                            <td><strong>{{ part.quantityPerProduct }}</strong></td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+                } @else {
+                <p class="muted">Bu ürüne henüz alt parça tanımlanmamış.</p>
+                }
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" (click)="closeInfoModal()">Kapat</button>
+            @if (isAdmin()) {
+            <button type="button" class="btn-primary-dark" (click)="editFromInfoModal(info)">Düzenle</button>
+            }
+        </div>
+    </div>
+</div>
+}

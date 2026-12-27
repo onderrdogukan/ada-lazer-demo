@@ -1,1 +1,369 @@
-<p>orders works!</p>
+<div class="page-header">
+    <div>
+        <h2>Siparişlerim</h2>
+        <p class="subtitle">Sipariş oluşturun, üretim kuyruğunu ve canlı kesim ilerlemesini takip edin.</p>
+    </div>
+    <div class="header-actions">
+        <button type="button" class="btn-icon-refresh" (click)="loadOrders()" [disabled]="loading()" title="Yenile"
+            aria-label="Yenile">
+            <svg [class.spin]="loading()" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                <polyline points="21 3 21 9 15 9"></polyline>
+            </svg>
+        </button>
+        <button class="btn-primary" (click)="openModal()">+ Yeni Sipariş</button>
+    </div>
+</div>
+
+@if (message()) {
+<div class="alert success">{{ message() }}</div>
+}
+@if (error()) {
+<div class="alert error">{{ error() }}</div>
+}
+
+<section class="panel">
+    <div class="table-toolbar">
+        <div class="toolbar-title">
+            <strong>Sipariş Listesi</strong>
+            <span>({{ filteredOrders().length }} / {{ totalCount() }} sipariş)</span>
+        </div>
+
+        <div class="toolbar-controls">
+            @if (isAdmin()) {
+            <ng-select class="company-filter" [items]="companies()" bindLabel="name" bindValue="id"
+                placeholder="Tüm Firmalar" [clearable]="true" [searchable]="true" notFoundText="Firma bulunamadı"
+                [ngModel]="filterCompanyId()" (ngModelChange)="filterCompanyId.set($event || null)">
+            </ng-select>
+            }
+
+            <ng-select class="status-filter" [items]="statusOptions" bindLabel="label" bindValue="value"
+                placeholder="Tüm Durumlar" [clearable]="true" [searchable]="false" [ngModel]="filterStatus()"
+                (ngModelChange)="filterStatus.set($event || null)">
+            </ng-select>
+
+            <div class="search-box">
+                <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" placeholder="Sipariş no veya firma ara..." [ngModel]="searchQuery()"
+                    (ngModelChange)="searchQuery.set($event)" />
+            </div>
+        </div>
+    </div>
+
+    @if (loading()) {
+    <p class="muted">Yükleniyor...</p>
+    } @else {
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Sipariş No</th>
+                    @if (isAdmin()) {
+                    <th>Firma</th>
+                    }
+                    <th>Durum</th>
+                    <th>Kuyruk</th>
+                    <th>Tutar</th>
+                    <th class="col-actions">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (o of filteredOrders(); track o.id) {
+                <tr>
+                    <td style="white-space: nowrap;">
+                        <div class="company-name-row">
+                            <div class="profile-cell">
+                                <strong class="profile-name">{{ o.orderNo }}</strong>
+                                <span class="profile-code">{{ o.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
+                            </div>
+                            <button type="button" class="btn-info-icon" title="Sipariş detaylarını gör"
+                                aria-label="Sipariş detaylarını gör" (click)="openInfoModal(o)">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                    @if (isAdmin()) {
+                    <td>{{ o.companyName }}</td>
+                    }
+                    <td style="white-space: nowrap;">
+                        <span class="badge" [ngClass]="getStatusClass(o.status)">
+                            {{ getStatusLabel(o.status) }}
+                        </span>
+                    </td>
+                    <td style="white-space: nowrap;">
+                        @if (o.queuePosition) {
+                        <strong>#{{ o.queuePosition }}</strong>
+                        } @else {
+                        <span class="muted">-</span>
+                        }
+                    </td>
+                    <td style="white-space: nowrap;">
+                        <strong>{{ (o.totalAmount ?? 0) | number:'1.2-2' }} ₺</strong>
+                    </td>
+                    <td class="col-actions">
+                        <div class="action-btns">
+                            @if (isAdmin()) {
+                                @if (o.status === 'InQueue') {
+                                <button type="button" class="btn-quick cutting" [disabled]="saving()"
+                                    (click)="quickUpdateStatus(o, 'Cutting', 1)">
+                                    Kesime Başla
+                                </button>
+                                } @else if (o.status === 'Cutting') {
+                                <button type="button" class="btn-quick complete" [disabled]="saving()"
+                                    (click)="quickUpdateStatus(o, 'Completed', 100)">
+                                    Tamamlandı
+                                </button>
+                                } @else if (o.status === 'Completed') {
+                                <button type="button" class="btn-quick ship" [disabled]="saving()"
+                                    (click)="quickUpdateStatus(o, 'Shipped', 100)">
+                                    Sevk Et
+                                </button>
+                                }
+                                <button type="button" class="btn-icon-action delete" title="Siparişi Sil"
+                                    (click)="deleteOrder(o)">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M3 6h18"></path>
+                                        <path d="M8 6V4h8v2"></path>
+                                        <path d="M19 6l-1 14H6L5 6"></path>
+                                        <path d="M10 11v6"></path>
+                                        <path d="M14 11v6"></path>
+                                    </svg>
+                                    <span>Sil</span>
+                                </button>
+                            } @else {
+                                <button type="button" class="btn-icon-action" title="Detay" (click)="openInfoModal(o)">
+                                    <span>Detay</span>
+                                </button>
+                            }
+                        </div>
+                    </td>
+                </tr>
+                } @empty {
+                <tr>
+                    <td [attr.colspan]="isAdmin() ? 6 : 5" class="empty">Kayıtlı sipariş bulunamadı.</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    }
+</section>
+
+<!-- YENİ SİPARİŞ MODALI -->
+@if (isModalOpen()) {
+<div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header dark">
+            <h3>Yeni Sipariş Oluştur</h3>
+            <button class="close-btn light" type="button" (click)="closeModal()">×</button>
+        </div>
+
+        <form (ngSubmit)="saveOrder()">
+            <div class="modal-body">
+                @if (modalError()) {
+                <div class="alert error">{{ modalError() }}</div>
+                }
+
+                @if (isAdmin()) {
+                <div class="section-box" style="margin-bottom: 1rem;">
+                    <div class="section-title">
+                        <span class="step-badge">1</span>
+                        <span>FİRMA SEÇİMİ</span>
+                    </div>
+                    <div class="field">
+                        <label>Firma *</label>
+                        <ng-select [items]="companies()" bindLabel="name" bindValue="id" placeholder="Firma seçiniz"
+                            [searchable]="true" [clearable]="true" notFoundText="Firma bulunamadı"
+                            [ngModel]="selectedCompanyId()" (ngModelChange)="onCompanyChange($event)" name="companyId">
+                        </ng-select>
+                    </div>
+                </div>
+                }
+
+                <div class="section-box">
+                    <div class="section-title"
+                        style="justify-content: space-between; display: flex; align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <span class="step-badge">{{ isAdmin() ? '2' : '1' }}</span>
+                            <span>SİPARİŞ KALEMLERİ (ÜRÜNLER)</span>
+                        </div>
+                        <button type="button" class="btn-secondary" (click)="addOrderRow()"
+                            [disabled]="isAdmin() && !selectedCompanyId()">
+                            + Ürün Ekle
+                        </button>
+                    </div>
+
+                    @for (row of orderRows(); track $index) {
+                    <div class="bom-row">
+                        <ng-select [items]="availableProductsForCompany()" bindLabel="name" bindValue="id"
+                            placeholder="Ürün seçiniz" [searchable]="true" [clearable]="true"
+                            notFoundText="Ürün bulunamadı" [disabled]="isAdmin() && !selectedCompanyId()"
+                            [(ngModel)]="row.productId" [name]="'productId_' + $index">
+                        </ng-select>
+                        <input type="number" class="bom-qty-input" min="1" [(ngModel)]="row.quantity"
+                            [name]="'qty_' + $index" placeholder="Adet" />
+                        <button type="button" class="btn-bom-remove" title="Satırı kaldır"
+                            (click)="removeOrderRow($index)" [disabled]="orderRows().length === 1">
+                            ×
+                        </button>
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" (click)="closeModal()">İptal</button>
+                <button type="submit" class="btn-primary-dark" [disabled]="saving()">
+                    {{ saving() ? 'Oluşturuluyor...' : 'Siparişi Oluştur' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+}
+
+<!-- DURUM GÜNCELLEME MODALI (SADECE ADMIN) -->
+@if (isStatusModalOpen() && statusTargetOrder(); as target) {
+<div class="modal-backdrop" (click)="closeStatusModal()">
+    <div class="modal-card modal-sm" (click)="$event.stopPropagation()">
+        <div class="modal-header dark">
+            <h3>Durum Güncelle — {{ target.orderNo }}</h3>
+            <button class="close-btn light" type="button" (click)="closeStatusModal()">×</button>
+        </div>
+
+        <form (ngSubmit)="saveStatus()">
+            <div class="modal-body">
+                @if (statusModalError()) {
+                <div class="alert error">{{ statusModalError() }}</div>
+                }
+
+                <div class="field" style="margin-bottom: 1rem;">
+                    <label>Sipariş Durumu</label>
+                    <ng-select [items]="statusOptions" bindLabel="label" bindValue="value" [clearable]="false"
+                        [searchable]="false" [(ngModel)]="statusForm.status" name="status">
+                    </ng-select>
+                </div>
+
+                <div class="field">
+                    <label>Kesim İlerlemesi (%{{ statusForm.cuttingProgressPercent }})</label>
+                    <input type="range" min="0" max="100" step="5" [(ngModel)]="statusForm.cuttingProgressPercent"
+                        name="cuttingProgressPercent" />
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" (click)="closeStatusModal()">İptal</button>
+                <button type="submit" class="btn-primary-dark" [disabled]="saving()">
+                    {{ saving() ? 'Kaydediliyor...' : 'Güncelle' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+}
+
+<!-- SİPARİŞ DETAY MODALI -->
+@if (selectedOrderInfo(); as info) {
+<div class="modal-backdrop" (click)="closeInfoModal()">
+    <div class="modal-card modal-info" (click)="$event.stopPropagation()">
+        <div class="modal-header dark">
+            <h3>Sipariş Detayları</h3>
+            <button class="close-btn light" type="button" (click)="closeInfoModal()">×</button>
+        </div>
+
+        <div class="modal-body">
+            <div class="info-hero">
+                <h4>{{ info.orderNo }}</h4>
+                <span class="badge" [ngClass]="getStatusClass(info.status)">
+                    {{ getStatusLabel(info.status) }}
+                </span>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Firma</span>
+                    <span class="info-value">{{ info.companyName }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Kuyruk Sırası</span>
+                    <span class="info-value">{{ info.queuePosition ? '#' + info.queuePosition : '-' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Toplam Parça</span>
+                    <span class="info-value">{{ info.totalPartCount ?? 0 }} adet</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Tahmini Süre</span>
+                    <span class="info-value">{{ formatDuration(info.estimatedDurationSeconds) }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Tahmini Bitiş</span>
+                    <span class="info-value">{{ info.estimatedFinishAt ? (info.estimatedFinishAt | date:'dd.MM.yyyy HH:mm') : '-' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Toplam Tutar</span>
+                    <span class="info-value" style="font-size: 1.05rem; font-weight: 700;">
+                        {{ (info.totalAmount ?? 0) | number:'1.2-2' }} ₺
+                    </span>
+                </div>
+                <div class="info-item full">
+                    <span class="info-label">Canlı Kesim İlerlemesi</span>
+                    <div class="progress-wrap" style="margin-top: 0.35rem;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" [style.width.%]="getAutoProgress(info)"></div>
+                        </div>
+                        <span class="progress-text">%{{ getAutoProgress(info) }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-box" style="margin-top: 1rem;">
+                <div class="section-title">
+                    <span>SİPARİŞ KALEMLERİ ({{ info.totalPartCount ?? 0 }} toplam parça)</span>
+                </div>
+                @if (info.items?.length) {
+                <table>
+                    <thead>
+                        <tr>
+                            <th>İç Kod</th>
+                            <th>Ürün Adı</th>
+                            <th>Ürün Adedi</th>
+                            <th>Toplam Parça</th>
+                            <th>Birim Fiyat</th>
+                            <th>Satır Tutarı</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (item of info.items; track item.productId) {
+                        <tr>
+                            <td><strong>{{ item.internalCode }}</strong></td>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.quantity }} adet</td>
+                            <td><strong>{{ item.totalPartCount }} adet</strong></td>
+                            <td>{{ (item.unitPrice ?? 0) | number:'1.2-2' }} ₺</td>
+                            <td><strong>{{ (item.lineTotal ?? 0) | number:'1.2-2' }} ₺</strong></td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+                }
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" (click)="closeInfoModal()">Kapat</button>
+        </div>
+    </div>
+</div>
+}

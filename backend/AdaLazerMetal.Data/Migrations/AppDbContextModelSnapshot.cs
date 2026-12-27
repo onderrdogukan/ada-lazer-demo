@@ -169,6 +169,9 @@ namespace AdaLazerMetal.Data.Migrations
                     b.Property<int>("CuttingProgressPercent")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("CuttingStartedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("EstimatedDurationSeconds")
                         .HasColumnType("integer");
 
@@ -185,6 +188,9 @@ namespace AdaLazerMetal.Data.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
+                    b.Property<decimal>("TotalAmount")
+                        .HasColumnType("numeric");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CompanyId");
@@ -200,6 +206,9 @@ namespace AdaLazerMetal.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal>("LineTotal")
+                        .HasColumnType("numeric");
+
                     b.Property<int>("OrderId")
                         .HasColumnType("integer");
 
@@ -211,6 +220,9 @@ namespace AdaLazerMetal.Data.Migrations
 
                     b.Property<int>("TotalPartCount")
                         .HasColumnType("integer");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasColumnType("numeric");
 
                     b.HasKey("Id");
 

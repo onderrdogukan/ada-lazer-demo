@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AuthService } from '../../services/auth.service';
+import { ConfirmService } from '../../services/confirm.service';
 
 type StatusFilter = 'all' | 'ok' | 'critical' | 'out';
 
@@ -16,6 +17,7 @@ type StatusFilter = 'all' | 'ok' | 'critical' | 'out';
 })
 export class Profiles implements OnInit {
   private http = inject(HttpClient);
+  private confirmService = inject(ConfirmService);
   private auth = inject(AuthService);
   private readonly apiUrl = 'http://localhost:5078/api';
 
@@ -179,6 +181,11 @@ export class Profiles implements OnInit {
     return this.companies().find(c => c.id === companyId)?.name || '-';
   }
 
+  getSelectedCompanyName(): string {
+  const c = this.companies().find(x => Number(x.id) === Number(this.form.companyId));
+  return c?.name ?? 'Firma';
+}
+
   @HostListener('document:keydown.escape')
   onEscape(): void {
     if (this.selectedProfileInfo()) {
@@ -260,8 +267,15 @@ export class Profiles implements OnInit {
     });
   }
 
-  deleteProfile(id: number): void {
-    if (!confirm('Bu profili silmek istediğinize emin misiniz?')) return;
+  async deleteProfile(id: number): Promise<void> {
+    const ok = await this.confirmService.confirm({
+      title: 'Profili Sil',
+      message: 'Bu profili silmek istediğinize emin misiniz?',
+      confirmText: 'Evet, Sil',
+      cancelText: 'İptal',
+      danger: true
+    });
+    if (!ok) return;
 
     this.http.delete(`${this.apiUrl}/profiles/${id}`).subscribe({
       next: () => {

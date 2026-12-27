@@ -123,7 +123,9 @@ public class Order
     public int? QueuePosition { get; set; }
     public int EstimatedDurationSeconds { get; set; }
     public DateTime? EstimatedFinishAt { get; set; }
+    public DateTime? CuttingStartedAt { get; set; }
     public int CuttingProgressPercent { get; set; } // 0 - 100
+    public decimal TotalAmount { get; set; }
 
     public int CreatedByUserId { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -143,6 +145,8 @@ public class OrderItem
 
     public int Quantity { get; set; }
     public int TotalPartCount { get; set; }
+    public decimal UnitPrice { get; set; }
+    public decimal LineTotal { get; set; }
 }
 
 public class Shipment

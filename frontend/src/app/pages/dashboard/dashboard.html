@@ -34,9 +34,19 @@
         <tr>
           <td><strong>{{ order.orderNo }}</strong></td>
           <td>{{ order.companyName }}</td>
-          <td><span class="status">{{ order.status }}</span></td>
-          <td>{{ order.queuePosition ?? '-' }}</td>
-          <td>{{ (order.estimatedDurationSeconds / 60) | number:'1.0-0' }} dk</td>
+          <td>
+            <span class="badge" [ngClass]="getStatusClass(order.status)">
+              {{ getStatusLabel(order.status) }}
+            </span>
+          </td>
+          <td>
+            @if (order.queuePosition) {
+              <strong>#{{ order.queuePosition }}</strong>
+            } @else {
+              <span>-</span>
+            }
+          </td>
+          <td>{{ formatDuration(order.estimatedDurationSeconds) }}</td>
         </tr>
       } @empty {
         <tr>
