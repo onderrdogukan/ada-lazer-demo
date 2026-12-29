@@ -129,7 +129,9 @@
         <div class="page-label">B2B ERP Paneli</div>
       </div>
       <div class="user-controls">
-        <span class="role-badge">{{ user()?.role || 'User' }}</span>
+        <span class="role-badge" [title]="user()?.role || 'User'">
+          {{ user()?.username || user()?.role || 'User' }}
+        </span>
         <button (click)="logout()">Çıkış Yap</button>
       </div>
     </header>

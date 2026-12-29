@@ -21,7 +21,7 @@ public class LedgerController : ControllerBase
     public record CreateLedgerRequest(
         int CompanyId,
         LedgerTransactionType Type,
-        string ReferenceNo,
+        string? ReferenceNo,
         string? PaymentMethod,
         string? Description,
         decimal Debit,
@@ -35,11 +35,32 @@ public class LedgerController : ControllerBase
         return int.TryParse(claim, out var id) ? id : null;
     }
 
+    private async Task<string> GenerateNextReferenceNoAsync()
+    {
+        var lastCode = await _db.LedgerTransactions
+            .Where(t => t.ReferenceNo.StartsWith("ALM-C-"))
+            .OrderByDescending(t => t.Id)
+            .Select(t => t.ReferenceNo)
+            .FirstOrDefaultAsync();
+
+        var nextNumber = 1;
+        if (!string.IsNullOrEmpty(lastCode) &&
+            int.TryParse(lastCode.Replace("ALM-C-", ""), out var parsed))
+        {
+            nextNumber = parsed + 1;
+        }
+
+        return $"ALM-C-{nextNumber:D5}";
+    }
+
     // Cari hareketleri ve bakiye özetini getir
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] int? companyId)
     {
-        var query = _db.LedgerTransactions.AsQueryable();
+        var query = _db.LedgerTransactions
+            .AsNoTracking()
+            .Include(t => t.Company)
+            .AsQueryable();
 
         if (User.IsInRole("Customer"))
         {
@@ -54,10 +75,12 @@ public class LedgerController : ControllerBase
 
         var transactions = await query
             .OrderByDescending(t => t.TransactionDate)
+            .ThenByDescending(t => t.Id)
             .Select(t => new
             {
                 t.Id,
                 t.CompanyId,
+                CompanyName = t.Company.Name,
                 Type = t.Type.ToString(),
                 t.ReferenceNo,
                 t.PaymentMethod,
@@ -89,13 +112,20 @@ public class LedgerController : ControllerBase
         if (!await _db.Companies.AnyAsync(c => c.Id == request.CompanyId))
             return NotFound(new { message = "Firma bulunamadý." });
 
+        if (request.Debit <= 0 && request.Credit <= 0)
+            return BadRequest(new { message = "Borç veya alacak tutarýndan en az biri 0'dan büyük olmalýdýr." });
+
+        var referenceNo = string.IsNullOrWhiteSpace(request.ReferenceNo)
+            ? await GenerateNextReferenceNoAsync()
+            : request.ReferenceNo.Trim();
+
         var tx = new LedgerTransaction
         {
             CompanyId = request.CompanyId,
             Type = request.Type,
-            ReferenceNo = request.ReferenceNo,
-            PaymentMethod = request.PaymentMethod,
-            Description = request.Description,
+            ReferenceNo = referenceNo,
+            PaymentMethod = string.IsNullOrWhiteSpace(request.PaymentMethod) ? null : request.PaymentMethod.Trim(),
+            Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim(),
             Debit = request.Debit,
             Credit = request.Credit,
             SubtotalExclVat = request.SubtotalExclVat,
@@ -107,11 +137,26 @@ public class LedgerController : ControllerBase
 
         return Ok(new
         {
-            message = "Cari hareket kaydedildi.",
+            message = $"Cari hareket kaydedildi ({tx.ReferenceNo}).",
             transactionId = tx.Id,
             tx.ReferenceNo,
             tx.Debit,
             tx.Credit
         });
+    }
+
+    // Cari hareket sil (Sadece Admin)
+    [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var tx = await _db.LedgerTransactions.FirstOrDefaultAsync(t => t.Id == id);
+        if (tx == null)
+            return NotFound(new { message = "Cari hareket bulunamadý." });
+
+        _db.LedgerTransactions.Remove(tx);
+        await _db.SaveChangesAsync();
+
+        return Ok(new { message = $"Cari hareket silindi ({tx.ReferenceNo})." });
     }
 }

@@ -87,7 +87,10 @@ public class OrdersController : ControllerBase
             .AsNoTracking()
             .Include(o => o.Company)
             .Include(o => o.Items)
-            .ThenInclude(i => i.Product)
+                .ThenInclude(i => i.Product)
+                    .ThenInclude(p => p.ProductParts)
+                        .ThenInclude(pp => pp.Part)
+                            .ThenInclude(pt => pt.Profile)
             .AsQueryable();
 
         if (User.IsInRole("Customer"))
@@ -119,6 +122,29 @@ public class OrdersController : ControllerBase
                 o.TotalAmount,
                 TotalQuantity = o.Items.Sum(i => i.Quantity),
                 TotalPartCount = o.Items.Sum(i => i.TotalPartCount),
+                EstimatedWeightKg = Math.Round(
+                    o.Items.Sum(i =>
+                        i.Quantity * i.Product.ProductParts.Sum(pp =>
+                            pp.QuantityPerProduct * (
+                                pp.Part != null && pp.Part.Profile != null && pp.Part.Profile.LengthMm > 0
+                                    ? (pp.Part.Profile.UnitWeightKg / pp.Part.Profile.LengthMm) * pp.Part.LengthMm
+                                    : 0m
+                            )
+                        )
+                    ), 2),
+                Shipment = _db.Shipments
+                    .AsNoTracking()
+                    .Where(s => s.OrderId == o.Id)
+                    .OrderByDescending(s => s.ShippedAt)
+                    .Select(s => new
+                    {
+                        s.Id,
+                        s.ShipmentNo,
+                        s.NetWeightKg,
+                        s.ShippedAt,
+                        s.PdfUrl
+                    })
+                    .FirstOrDefault(),
                 Items = o.Items.Select(i => new
                 {
                     i.ProductId,
@@ -306,6 +332,10 @@ public class OrdersController : ControllerBase
 
         if (order == null)
             return NotFound(new { message = "Sipariþ bulunamadý." });
+
+        var hasShipment = await _db.Shipments.AnyAsync(s => s.OrderId == orderId);
+        if (hasShipment)
+            return BadRequest(new { message = "Sevkiyat kaydý bulunan sipariþ silinemez. Önce sevkiyatý siliniz." });
 
         _db.Orders.Remove(order);
         await _db.SaveChangesAsync();

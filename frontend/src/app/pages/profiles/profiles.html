@@ -1,7 +1,11 @@
 <div class="page-header">
     <div>
         <h2>Profil Stoklarım</h2>
-        <p class="subtitle">Kayıtlı profilleri, boy stoklarını ve kalan kullanılabilir miktarları yönetin.</p>
+        <p class="subtitle">
+            {{ user()?.role === 'Admin'
+                ? 'Kayıtlı profilleri, boy stoklarını ve kalan kullanılabilir miktarları yönetin.'
+                : 'Kayıtlı profillerinizi, boy stoklarınızı ve kalan kullanılabilir miktarları takip edin.' }}
+        </p>
     </div>
     <div class="header-actions">
         <button type="button" class="btn-icon-refresh" (click)="loadProfiles()" [disabled]="loading()" title="Yenile"
@@ -82,20 +86,9 @@
                 @for (p of filteredProfiles(); track p.id) {
                 <tr>
                     <td>
-                        <div class="company-name-row">
-                            <div class="profile-cell">
-                                <strong class="profile-name">{{ p.profileSpec }}</strong>
-                                <span class="profile-code">{{ p.code }}</span>
-                            </div>
-                            <button type="button" class="btn-info-icon" title="Profil detaylarını gör"
-                                aria-label="Profil detaylarını gör" (click)="openInfoModal(p)">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="10"></circle>
-                                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                                </svg>
-                            </button>
+                        <div class="profile-cell">
+                            <strong class="profile-name">{{ p.profileSpec }}</strong>
+                            <span class="profile-code">{{ p.code }}</span>
                         </div>
                     </td>
                     <td>{{ p.lengthMm }}</td>
@@ -114,6 +107,16 @@
                     </td>
                     <td class="col-actions">
                         <div class="action-btns">
+                            <button type="button" class="btn-info-icon" title="Detayları gör"
+                                aria-label="Detayları gör" (click)="openInfoModal(p)">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                </svg>
+                            </button>
+
                             @if (user()?.role === 'Admin') {
                             <button type="button" class="btn-icon-action edit" title="Düzenle"
                                 (click)="openEditModal(p)">
@@ -301,7 +304,7 @@
 
                 <div class="info-item">
                     <span class="info-label">Bağlı Firma</span>
-                    <span class="info-value">{{ info.companyName || getCompanyName(info.companyId) }}</span>
+                    <span class="info-value">{{ info.companyName || getCompanyName(info.companyId) || user()?.username || '-' }}</span>
                 </div>
 
                 <div class="info-item">

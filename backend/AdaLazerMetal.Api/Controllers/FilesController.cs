@@ -50,11 +50,13 @@ public class FilesController : ControllerBase
         }
 
         var files = await query
+            .Include(f => f.Company)
             .OrderByDescending(f => f.UploadedAt)
             .Select(f => new
             {
                 f.Id,
                 f.CompanyId,
+                CompanyName = f.Company.Name,
                 Category = f.Category.ToString(),
                 f.OriginalFileName,
                 f.ContentType,
@@ -64,6 +66,28 @@ public class FilesController : ControllerBase
             .ToListAsync();
 
         return Ok(files);
+    }
+
+    // Dosya sil (Firma sadece kendi dosyasýný silebilir)
+    [HttpDelete("{fileId:int}")]
+    public async Task<IActionResult> Delete(int fileId)
+    {
+        var record = await _db.Files.FirstOrDefaultAsync(f => f.Id == fileId);
+        if (record == null)
+            return NotFound(new { message = "Dosya bulunamadý." });
+
+        if (User.IsInRole("Customer") && record.CompanyId != GetCurrentCompanyId())
+            return Forbid();
+
+        if (System.IO.File.Exists(record.StoragePath))
+        {
+            System.IO.File.Delete(record.StoragePath);
+        }
+
+        _db.Files.Remove(record);
+        await _db.SaveChangesAsync();
+
+        return Ok(new { message = "Dosya silindi." });
     }
 
     // Dosya yükle (CAD, PDF, görsel)

@@ -1,1 +1,283 @@
-<p>ledger works!</p>
+<div class="page-header">
+    <div>
+        <h2>Cari Hesaplar</h2>
+        <p class="subtitle">
+            {{ isAdmin() ? 'Alacak, tahsilat ve güncel bakiye hareketlerini takip edin.' : 'Borç, ödeme ve güncel bakiye
+            hareketlerinizi takip edin.' }}
+        </p>
+    </div>
+    <div class="header-actions">
+        <button type="button" class="btn-icon-refresh" (click)="loadTransactions()" [disabled]="loading()"
+            title="Yenile" aria-label="Yenile">
+            <svg [class.spin]="loading()" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                <polyline points="21 3 21 9 15 9"></polyline>
+            </svg>
+        </button>
+        @if (isAdmin()) {
+        <button class="btn-primary" (click)="openModal()">+ Yeni Hareket</button>
+        }
+    </div>
+</div>
+
+@if (message()) {
+<div class="alert success">{{ message() }}</div>
+}
+@if (error()) {
+<div class="alert error">{{ error() }}</div>
+}
+
+<!-- ÖZET KARTLAR -->
+<div class="info-grid" style="margin-bottom: 1rem;">
+    <div class="info-item">
+        <span class="info-label">{{ isAdmin() ? 'Toplam Alacak' : 'Toplam Borç' }}</span>
+        <span class="info-value" style="font-size: 1.15rem; font-weight: 700;">
+            {{ totalDebit() | number:'1.2-2' }} ₺
+        </span>
+    </div>
+    <div class="info-item">
+        <span class="info-label">{{ isAdmin() ? 'Toplam Tahsilat' : 'Toplam Ödeme' }}</span>
+        <span class="info-value" style="font-size: 1.15rem; font-weight: 700; color: #15803d;">
+            {{ totalCredit() | number:'1.2-2' }} ₺
+        </span>
+    </div>
+    <div class="info-item">
+        <span class="info-label">{{ isAdmin() ? 'Kalan Alacak' : 'Kalan Borç' }}</span>
+        <span class="info-value" style="font-size: 1.15rem; font-weight: 700;"
+            [style.color]="balance() > 0 ? (isAdmin() ? '#0f172a' : '#b91c1c') : '#15803d'">
+            {{ balance() | number:'1.2-2' }} ₺
+        </span>
+    </div>
+</div>
+
+<section class="panel">
+    <div class="table-toolbar">
+        <div class="toolbar-title">
+            <strong>Cari Hareketler</strong>
+            <span>({{ filteredTransactions().length }} / {{ totalCount() }} kayıt)</span>
+        </div>
+
+        <div class="toolbar-controls">
+            @if (isAdmin()) {
+            <ng-select class="company-filter" [items]="companies()" bindLabel="name" bindValue="id"
+                placeholder="Tüm Firmalar" [clearable]="true" [searchable]="true" notFoundText="Firma bulunamadı"
+                [ngModel]="filterCompanyId()" (ngModelChange)="filterCompanyId.set($event || null)">
+            </ng-select>
+            }
+
+            <ng-select class="filter-select" [items]="typeOptions" bindLabel="label" bindValue="value"
+                placeholder="Tüm İşlemler" [clearable]="true" [searchable]="false" [ngModel]="filterType()"
+                (ngModelChange)="filterType.set($event || null)">
+            </ng-select>
+
+            <div class="search-box">
+                <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" placeholder="Referans no, firma veya açıklama ara..." [ngModel]="searchQuery()"
+                    (ngModelChange)="searchQuery.set($event)" />
+            </div>
+        </div>
+    </div>
+
+    @if (loading()) {
+    <p class="muted">Yükleniyor...</p>
+    } @else {
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Ref No</th>
+                    @if (isAdmin()) {
+                    <th>Firma</th>
+                    }
+                    <th>Tür</th>
+                    <th>{{ isAdmin() ? 'Alacak' : 'Borç' }}</th>
+                    <th>{{ isAdmin() ? 'Tahsilat' : 'Ödeme' }}</th>
+                    <th>Tarih</th>
+                    <th class="col-actions">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (t of filteredTransactions(); track t.id) {
+                <tr>
+                    <td style="white-space: nowrap;">
+                        <div class="profile-cell">
+                            <strong class="profile-name">{{ t.referenceNo }}</strong>
+                            <span class="profile-code">{{ t.paymentMethod || '-' }}</span>
+                        </div>
+                    </td>
+                    @if (isAdmin()) {
+                    <td>{{ t.companyName }}</td>
+                    }
+                    <td style="white-space: nowrap;">
+                        <span class="badge" [ngClass]="t.type === 'Payment' ? 'ok' : 'cutting'">
+                            {{ getTypeLabel(t.type) }}
+                        </span>
+                    </td>
+                    <td style="white-space: nowrap;">
+                        {{ t.debit > 0 ? ((t.debit | number:'1.2-2') + ' ₺') : '-' }}
+                    </td>
+                    <td style="white-space: nowrap;">
+                        {{ t.credit > 0 ? ((t.credit | number:'1.2-2') + ' ₺') : '-' }}
+                    </td>
+                    <td style="white-space: nowrap;">{{ t.transactionDate | date:'dd.MM.yyyy HH:mm' }}</td>
+                    <td class="col-actions">
+                        <div class="action-btns">
+                            <button type="button" class="btn-info-icon" title="Detayları gör" aria-label="Detayları gör"
+                                (click)="openInfoModal(t)">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                </svg>
+                            </button>
+
+                            @if (isAdmin()) {
+                            <button type="button" class="btn-icon-action delete" title="Sil"
+                                (click)="deleteTransaction(t)">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 6h18"></path>
+                                    <path d="M8 6V4h8v2"></path>
+                                    <path d="M19 6l-1 14H6L5 6"></path>
+                                    <path d="M10 11v6"></path>
+                                    <path d="M14 11v6"></path>
+                                </svg>
+                                <span>Sil</span>
+                            </button>
+                            }
+                        </div>
+                    </td>
+                </tr>
+                } @empty {
+                <tr>
+                    <td [attr.colspan]="isAdmin() ? 7 : 6" class="empty">Kayıtlı cari hareket bulunamadı.</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    }
+</section>
+
+<!-- YENİ HAREKET MODALI (SADECE ADMIN) -->
+@if (isModalOpen()) {
+<div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-card modal-sm" (click)="$event.stopPropagation()">
+        <div class="modal-header dark">
+            <h3>Yeni Cari Hareket</h3>
+            <button class="close-btn light" type="button" (click)="closeModal()">×</button>
+        </div>
+
+        <form (ngSubmit)="saveTransaction()">
+            <div class="modal-body">
+                @if (modalError()) {
+                <div class="alert error">{{ modalError() }}</div>
+                }
+
+                <div class="field" style="margin-bottom: 1rem;">
+                    <label>Firma *</label>
+                    <ng-select [items]="companies()" bindLabel="name" bindValue="id" placeholder="Firma seçiniz"
+                        [searchable]="true" [clearable]="true" notFoundText="Firma bulunamadı"
+                        [(ngModel)]="form.companyId" name="companyId">
+                    </ng-select>
+                </div>
+
+                <div class="field" style="margin-bottom: 1rem;">
+                    <label>İşlem Türü *</label>
+                    <ng-select [items]="typeOptions" bindLabel="label" bindValue="value" [clearable]="false"
+                        [searchable]="false" [(ngModel)]="form.type" name="type">
+                    </ng-select>
+                </div>
+
+                <div class="field" style="margin-bottom: 1rem;">
+                    <label>Referans / Fatura No (Boş bırakılırsa otomatik üretilir)</label>
+                    <input type="text" [(ngModel)]="form.referenceNo" name="referenceNo"
+                        placeholder="Örn: ALM-C-00001 veya FTR-2026-01" />
+                </div>
+
+                @if (form.type === 'Payment') {
+                <div class="field" style="margin-bottom: 1rem;">
+                    <label>Ödeme Yöntemi</label>
+                    <ng-select [items]="paymentMethods" [clearable]="false" [searchable]="false"
+                        [(ngModel)]="form.paymentMethod" name="paymentMethod">
+                    </ng-select>
+                </div>
+                }
+
+                <div class="field" style="margin-bottom: 1rem;">
+                    <label>Tutar (₺) *</label>
+                    <input type="number" step="0.01" min="0.01" required [(ngModel)]="form.amount" name="amount"
+                        placeholder="Örn: 1500.00" />
+                </div>
+
+                <div class="field">
+                    <label>Açıklama (İsteğe Bağlı)</label>
+                    <input type="text" [(ngModel)]="form.description" name="description"
+                        placeholder="Örn: ALM-S-00006 peşin ödeme" />
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" (click)="closeModal()">İptal</button>
+                <button type="submit" class="btn-primary-dark" [disabled]="saving()">
+                    {{ saving() ? 'Kaydediliyor...' : 'Kaydet' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+}
+
+<!-- DETAY MODALI -->
+@if (selectedInfo(); as info) {
+<div class="modal-backdrop" (click)="closeInfoModal()">
+    <div class="modal-card modal-info" (click)="$event.stopPropagation()">
+        <div class="modal-header dark">
+            <h3>Cari Hareket Detayı</h3>
+            <button class="close-btn light" type="button" (click)="closeInfoModal()">×</button>
+        </div>
+
+        <div class="modal-body">
+            <div class="info-hero">
+                <h4>{{ info.referenceNo }}</h4>
+                <span class="badge" [ngClass]="info.type === 'Payment' ? 'ok' : 'cutting'">
+                    {{ getTypeLabel(info.type) }}
+                </span>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Firma</span>
+                    <span class="info-value">{{ info.companyName || user()?.username || '-' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Ödeme Yöntemi</span>
+                    <span class="info-value">{{ info.paymentMethod || '-' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">{{ isAdmin() ? 'Alacak' : 'Borç' }}</span>
+                    <span class="info-value">{{ (info.debit ?? 0) | number:'1.2-2' }} ₺</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">{{ isAdmin() ? 'Tahsilat' : 'Ödeme' }}</span>
+                    <span class="info-value">{{ (info.credit ?? 0) | number:'1.2-2' }} ₺</span>
+                </div>
+                <div class="info-item full">
+                    <span class="info-label">Açıklama</span>
+                    <span class="info-value">{{ info.description || '-' }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" (click)="closeInfoModal()">Kapat</button>
+        </div>
+    </div>
+</div>
+}

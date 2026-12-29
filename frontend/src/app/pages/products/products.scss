@@ -466,6 +466,27 @@ table {
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
+:host ::ng-deep .toolbar-controls .ng-select {
+    width: 185px;
+    min-width: 185px;
+    flex-shrink: 0;
+}
+
+:host ::ng-deep .toolbar-controls .ng-select .ng-select-container {
+    min-height: 36px !important;
+    height: 36px !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    background-color: #ffffff !important;
+    font-size: 0.85rem !important;
+    box-shadow: none !important;
+}
+
+:host ::ng-deep .toolbar-controls .ng-select.ng-select-focused .ng-select-container {
+    border-color: #0066a1 !important;
+    box-shadow: 0 0 0 3px rgba(0, 102, 161, 0.12) !important;
+}
+
 /* ===== TOOLBAR & FİLTRE ÇUBUĞU ===== */
 .table-toolbar {
     display: flex;
@@ -495,8 +516,15 @@ table {
 .toolbar-controls {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.65rem;
+}
+
+.company-filter,
+.status-filter {
+    width: 185px;
+    min-width: 185px;
+    flex-shrink: 0;
 }
 
 .search-box {
@@ -517,6 +545,8 @@ table {
         border-radius: 8px;
         font-size: 0.85rem;
         width: 215px;
+        height: 36px;
+        box-sizing: border-box;
         outline: none;
         background: #ffffff;
         transition: border-color 0.15s, box-shadow 0.15s;
@@ -715,9 +745,13 @@ table {
             gap: 0.6rem;
         }
 
+        :host ::ng-deep .toolbar-controls .ng-select,
+        .company-filter,
+        .status-filter,
         .search-box,
         .search-box input {
             width: 100%;
+            min-width: 0;
         }
 
         .filter-pills {

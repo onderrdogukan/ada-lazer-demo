@@ -1,7 +1,11 @@
 <div class="page-header">
     <div>
         <h2>Ürünlerim (BOM)</h2>
-        <p class="subtitle">Ürün kartlarını ve her ürüne ait alt parça reçetelerini (Bill of Materials) yönetin.</p>
+        <p class="subtitle">
+            {{ isAdmin()
+                ? 'Ürün kartlarını ve her ürüne ait alt parça reçetelerini (Bill of Materials) yönetin.'
+                : 'Kayıtlı ürün kartlarınızı ve alt parça reçetelerinizi (Bill of Materials) takip edin.' }}
+        </p>
     </div>
     <div class="header-actions">
         <button type="button" class="btn-icon-refresh" (click)="loadProducts()" [disabled]="loading()" title="Yenile"
@@ -74,20 +78,9 @@
                 @for (p of filteredProducts(); track p.id) {
                 <tr>
                     <td>
-                        <div class="company-name-row">
-                            <div class="profile-cell">
-                                <strong class="profile-name">{{ p.name }}</strong>
-                                <span class="profile-code">{{ p.internalCode }}</span>
-                            </div>
-                            <button type="button" class="btn-info-icon" title="Ürün ve BOM detaylarını gör"
-                                aria-label="Ürün ve BOM detaylarını gör" (click)="openInfoModal(p)">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="10"></circle>
-                                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                                </svg>
-                            </button>
+                        <div class="profile-cell">
+                            <strong class="profile-name">{{ p.name }}</strong>
+                            <span class="profile-code">{{ p.internalCode }}</span>
                         </div>
                     </td>
                     @if (isAdmin()) {
@@ -98,8 +91,18 @@
                     <td><strong>{{ p.totalPartCountPerProduct ?? 0 }} adet</strong></td>
                     <td>{{ p.unitPrice | number:'1.2-2' }} ₺</td>
                     <td class="col-actions">
-                        @if (isAdmin()) {
                         <div class="action-btns">
+                            <button type="button" class="btn-info-icon" title="Ürün ve BOM detaylarını gör"
+                                aria-label="Ürün ve BOM detaylarını gör" (click)="openInfoModal(p)">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                </svg>
+                            </button>
+
+                            @if (isAdmin()) {
                             <button type="button" class="btn-icon-action edit" title="Düzenle"
                                 (click)="openEditModal(p)">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -121,10 +124,8 @@
                                 </svg>
                                 <span>Sil</span>
                             </button>
+                            }
                         </div>
-                        } @else {
-                        <span class="muted">Görüntüleme</span>
-                        }
                     </td>
                 </tr>
                 } @empty {

@@ -2,9 +2,11 @@ import { Component, OnInit, OnDestroy, inject, signal, computed, HostListener } 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AuthService } from '../../services/auth.service';
 import { ConfirmService } from '../../services/confirm.service';
+
 
 interface OrderItemRow {
   productId: number | null;
@@ -14,7 +16,7 @@ interface OrderItemRow {
 @Component({
   selector: 'app-orders',
   standalone: true,
-  imports: [CommonModule, FormsModule, NgSelectModule],
+  imports: [CommonModule, FormsModule, NgSelectModule, RouterLink],
   templateUrl: './orders.html',
   styleUrl: './orders.scss'
 })
@@ -43,6 +45,13 @@ export class Orders implements OnInit, OnDestroy {
   error = signal('');
   modalError = signal('');
   statusModalError = signal('');
+  isShipModalOpen = signal(false);
+  shipTargetOrder = signal<any | null>(null);
+  shipModalError = signal('');
+  shipForm = {
+    netWeightKg: 0,
+    pdfUrl: ''
+  };
 
   selectedOrderInfo = signal<any | null>(null);
   statusTargetOrder = signal<any | null>(null);
@@ -189,8 +198,60 @@ export class Orders implements OnInit, OnDestroy {
     this.statusModalError.set('');
   }
 
+  openShipModal(o: any): void {
+    this.shipTargetOrder.set(o);
+    this.shipForm = {
+      netWeightKg: o.estimatedWeightKg ?? 0,
+      pdfUrl: ''
+    };
+    this.shipModalError.set('');
+    this.isShipModalOpen.set(true);
+  }
+
+  closeShipModal(): void {
+    this.isShipModalOpen.set(false);
+    this.shipTargetOrder.set(null);
+    this.shipModalError.set('');
+  }
+
+  saveShipmentFromOrder(): void {
+    const order = this.shipTargetOrder();
+    if (!order) return;
+
+    if (!this.shipForm.netWeightKg || Number(this.shipForm.netWeightKg) <= 0) {
+      this.shipModalError.set('Net ağırlık 0\'dan büyük olmalıdır.');
+      return;
+    }
+
+    this.saving.set(true);
+    this.shipModalError.set('');
+
+    const payload = {
+      orderId: order.id,
+      netWeightKg: Number(this.shipForm.netWeightKg) || 0,
+      pdfUrl: this.shipForm.pdfUrl.trim() || null
+    };
+
+    this.http.post<any>(`${this.apiUrl}/shipments`, payload).subscribe({
+      next: (res) => {
+        this.saving.set(false);
+        this.closeShipModal();
+        this.message.set(res?.message || `${order.orderNo} sevk edildi ve sevkiyat kaydı oluşturuldu.`);
+        this.loadOrders();
+      },
+      error: (err) => {
+        this.saving.set(false);
+        this.shipModalError.set(err.error?.message || 'Sevkiyat oluşturulamadı.');
+      }
+    });
+  }
+
   @HostListener('document:keydown.escape')
   onEscape(): void {
+    if (this.isShipModalOpen()) {
+      this.closeShipModal();
+      return;
+    }
     if (this.isStatusModalOpen()) {
       this.closeStatusModal();
       return;

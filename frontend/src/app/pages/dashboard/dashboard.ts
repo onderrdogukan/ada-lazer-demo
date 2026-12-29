@@ -1,13 +1,14 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { getOrderStatusLabel, getOrderStatusClass } from '../../utils/order-status.util';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss'
 })
@@ -16,7 +17,16 @@ export class Dashboard implements OnInit {
   auth = inject(AuthService);
 
   user = signal(this.auth.getUser());
+  isAdmin = computed(() => this.user()?.role === 'Admin');
+
   orders = signal<any[]>([]);
+  activeQueueOrders = computed(() =>
+    this.orders()
+      .filter(o => o.status === 'InQueue' || o.status === 'Cutting')
+      .sort((a, b) => (a.queuePosition ?? Number.MAX_SAFE_INTEGER) - (b.queuePosition ?? Number.MAX_SAFE_INTEGER))
+  );
+
+  selectedOrderInfo = signal<any | null>(null);
   ledger = signal<{ totalDebit: number; totalCredit: number; balance: number } | null>(null);
 
   private readonly apiUrl = 'http://localhost:5078/api';
@@ -34,6 +44,21 @@ export class Dashboard implements OnInit {
       next: (data) => this.ledger.set(data),
       error: (err) => console.error('Cari özet alınamadı', err)
     });
+  }
+
+  openOrderInfo(order: any): void {
+    this.selectedOrderInfo.set(order);
+  }
+
+  closeOrderInfo(): void {
+    this.selectedOrderInfo.set(null);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.selectedOrderInfo()) {
+      this.closeOrderInfo();
+    }
   }
 
   formatDuration(seconds: number): string {

@@ -1,1 +1,335 @@
-<p>shipments works!</p>
+<div class="page-header">
+    <div>
+        <h2>Sevkiyatlarım</h2>
+        <p class="subtitle">Tamamlanan siparişlerin sevkiyat kayıtlarını ve net ağırlıklarını takip edin.</p>
+    </div>
+    <div class="header-actions">
+        <button type="button" class="btn-icon-refresh" (click)="loadShipments()" [disabled]="loading()" title="Yenile"
+            aria-label="Yenile">
+            <svg [class.spin]="loading()" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                <polyline points="21 3 21 9 15 9"></polyline>
+            </svg>
+        </button>
+        @if (isAdmin()) {
+        <button class="btn-primary" (click)="openModal()">+ Yeni Sevkiyat</button>
+        }
+    </div>
+</div>
+
+@if (message()) {
+<div class="alert success">{{ message() }}</div>
+}
+@if (error()) {
+<div class="alert error">{{ error() }}</div>
+}
+
+<section class="panel">
+    <div class="table-toolbar">
+        <div class="toolbar-title">
+            <strong>Sevkiyat Listesi</strong>
+            <span>({{ filteredShipments().length }} / {{ totalCount() }} sevkiyat)</span>
+        </div>
+
+        <div class="toolbar-controls">
+            @if (isAdmin()) {
+            <ng-select class="company-filter" [items]="companies()" bindLabel="name" bindValue="id"
+                placeholder="Tüm Firmalar" [clearable]="true" [searchable]="true" notFoundText="Firma bulunamadı"
+                [ngModel]="filterCompanyId()" (ngModelChange)="filterCompanyId.set($event || null)">
+            </ng-select>
+            }
+
+            <div class="search-box">
+                <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" placeholder="Sevk no, sipariş no veya firma ara..." [ngModel]="searchQuery()"
+                    (ngModelChange)="searchQuery.set($event)" />
+            </div>
+        </div>
+    </div>
+
+    @if (loading()) {
+    <p class="muted">Yükleniyor...</p>
+    } @else {
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Sevk No</th>
+                    <th>Sipariş No</th>
+                    @if (isAdmin()) {
+                    <th>Firma</th>
+                    }
+                    <th>Net Ağırlık</th>
+                    <th>Sevk Tarihi</th>
+                    <th class="col-actions">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (s of filteredShipments(); track s.id) {
+                <tr>
+                    <td style="white-space: nowrap;">
+                        <strong class="profile-name">{{ s.shipmentNo }}</strong>
+                    </td>
+                    <td style="white-space: nowrap;"><strong>{{ s.orderNo }}</strong></td>
+                    @if (isAdmin()) {
+                    <td>{{ s.companyName }}</td>
+                    }
+                    <td style="white-space: nowrap;"><strong>{{ s.netWeightKg | number:'1.2-2' }} kg</strong></td>
+                    <td style="white-space: nowrap;">{{ s.shippedAt | date:'dd.MM.yyyy HH:mm' }}</td>
+                    <td class="col-actions">
+                        <div class="action-btns">
+                            <button type="button" class="btn-info-icon" title="Sevkiyat detaylarını gör"
+                                aria-label="Sevkiyat detaylarını gör" (click)="openInfoModal(s)">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                </svg>
+                            </button>
+
+                            <button type="button" class="btn-icon-action pdf" title="Sevkiyat PDF Görüntüle"
+                                aria-label="Sevkiyat PDF Görüntüle" (click)="openPdfModal(s)">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                                </svg>
+                                <span>PDF</span>
+                            </button>
+
+                            @if (isAdmin()) {
+                            <button type="button" class="btn-icon-action delete" title="Sevkiyatı Sil"
+                                (click)="deleteShipment(s)">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 6h18"></path>
+                                    <path d="M8 6V4h8v2"></path>
+                                    <path d="M19 6l-1 14H6L5 6"></path>
+                                    <path d="M10 11v6"></path>
+                                    <path d="M14 11v6"></path>
+                                </svg>
+                                <span>Sil</span>
+                            </button>
+                            }
+                        </div>
+                    </td>
+                </tr>
+                } @empty {
+                <tr>
+                    <td [attr.colspan]="isAdmin() ? 6 : 5" class="empty">Kayıtlı sevkiyat bulunamadı.</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    }
+</section>
+
+<!-- YENİ SEVKİYAT MODALI (SADECE ADMIN) -->
+@if (isModalOpen()) {
+<div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-card modal-sm" (click)="$event.stopPropagation()">
+        <div class="modal-header dark">
+            <h3>Yeni Sevkiyat Oluştur</h3>
+            <button class="close-btn light" type="button" (click)="closeModal()">×</button>
+        </div>
+
+        <form (ngSubmit)="saveShipment()">
+            <div class="modal-body">
+                @if (modalError()) {
+                <div class="alert error">{{ modalError() }}</div>
+                }
+
+                <div class="field" style="margin-bottom: 1rem;">
+                    <label>Sipariş *</label>
+                    <ng-select [items]="shippableOrders()" bindLabel="displayLabel" bindValue="id"
+                        placeholder="Sevk edilecek siparişi seçiniz" [searchable]="true" [clearable]="true"
+                        notFoundText="Sevk edilebilir sipariş yok" [ngModel]="form.orderId"
+                        (ngModelChange)="onOrderChange($event)" name="orderId">
+                    </ng-select>
+                </div>
+
+                <div class="field" style="margin-bottom: 1rem;">
+                    <label>Net Ağırlık (kg) *</label>
+                    <input type="number" step="0.01" min="0" [(ngModel)]="form.netWeightKg" name="netWeightKg"
+                        placeholder="Örn: 125.50" />
+                </div>
+
+                <div class="field">
+                    <label>İrsaliye / PDF Linki (İsteğe Bağlı)</label>
+                    <input type="text" [(ngModel)]="form.pdfUrl" name="pdfUrl" placeholder="https://..." />
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" (click)="closeModal()">İptal</button>
+                <button type="submit" class="btn-primary-dark" [disabled]="saving()">
+                    {{ saving() ? 'Oluşturuluyor...' : 'Sevkiyatı Oluştur' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+}
+
+<!-- SEVKİYAT DETAY MODALI -->
+@if (selectedShipmentInfo(); as info) {
+<div class="modal-backdrop" (click)="closeInfoModal()">
+    <div class="modal-card modal-info" (click)="$event.stopPropagation()">
+        <div class="modal-header dark">
+            <h3>Sevkiyat Detayları</h3>
+            <button class="close-btn light" type="button" (click)="closeInfoModal()">×</button>
+        </div>
+
+        <div class="modal-body">
+            <div class="info-hero">
+                <h4>{{ info.shipmentNo }}</h4>
+                <span class="badge shipped">Sevk Edildi</span>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Firma</span>
+                    <span class="info-value">{{ info.companyName || user()?.username || '-' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Bağlı Sipariş</span>
+                    <span class="info-value">{{ info.orderNo }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Net Ağırlık</span>
+                    <span class="info-value">{{ info.netWeightKg | number:'1.2-2' }} kg</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Sevk Tarihi</span>
+                    <span class="info-value">{{ info.shippedAt | date:'dd.MM.yyyy HH:mm' }}</span>
+                </div>
+                <div class="info-item full">
+                    <span class="info-label">Sipariş Tutarı</span>
+                    <span class="info-value" style="font-size: 1.05rem; font-weight: 700;">
+                        {{ (info.orderTotalAmount ?? 0) | number:'1.2-2' }} ₺
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-primary-dark" (click)="openPdfModal(info); closeInfoModal()">PDF
+                Görüntüle</button>
+            <button type="button" class="btn-secondary" (click)="closeInfoModal()">Kapat</button>
+        </div>
+    </div>
+</div>
+}
+
+<!-- SEVKİYAT PDF ÖNİZLEME MODALI -->
+@if (selectedPdfShipment(); as pdf) {
+<div class="modal-backdrop pdf-backdrop" (click)="closePdfModal()">
+    <div class="pdf-viewer-card" (click)="$event.stopPropagation()">
+        <div class="pdf-toolbar">
+            <div class="pdf-title">{{ pdf.shipmentNo }}.pdf</div>
+
+            <div class="pdf-toolbar-actions">
+                <div class="zoom-controls">
+                    <button type="button" class="pdf-btn" (click)="zoomOut()" title="Uzaklaştır">−</button>
+                    <span class="zoom-label">%{{ pdfZoom() }}</span>
+                    <button type="button" class="pdf-btn" (click)="zoomIn()" title="Yakınlaştır">+</button>
+                </div>
+
+                <button type="button" class="pdf-btn whatsapp" (click)="sharePdfOnWhatsApp(pdf)"
+                    title="WhatsApp ile Paylaş" aria-label="WhatsApp ile Paylaş">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path
+                            d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.75 14.08c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.15.11-1.85-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07s.76-2.18 1.03-2.48c.27-.3.6-.37.8-.37h.58c.19 0 .44-.07.68.52.25.6.85 2.07.92 2.22.08.15.13.32.03.52-.1.2-.15.32-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.06 1.14 1.01 2.1 1.33 2.4 1.48.3.15.48.13.66-.08.18-.2.76-.88.96-1.19.2-.3.4-.25.68-.15.28.1 1.77.84 2.08.99.3.15.5.22.58.35.08.13.08.73-.16 1.41z" />
+                    </svg>
+                </button>
+                <button type="button" class="pdf-btn download" [disabled]="downloadingPdf()"
+                    (click)="downloadShipmentPdf(pdf)">
+                    {{ downloadingPdf() ? 'Hazırlanıyor...' : 'İndir' }}
+                </button>
+
+                <button type="button" class="pdf-btn close" (click)="closePdfModal()">
+                    Kapat
+                </button>
+            </div>
+        </div>
+
+        <div class="pdf-canvas-wrap">
+            <div class="pdf-sheet" id="shipment-pdf-sheet" [style.transform]="'scale(' + (pdfZoom() / 100) + ')'"
+                [style.transformOrigin]="'top center'">
+                <div class="pdf-sheet-header">
+                    <div>
+                        <div class="pdf-brand">ADA LAZER METAL — SEVKİYAT</div>
+                        <div class="pdf-meta">
+                            <div><strong>Alıcı:</strong> {{ pdf.companyName || user()?.username || '-' }}</div>
+                            <div>
+                                <strong>Ağırlık:</strong> {{ (pdf.netWeightKg ?? 0) | number:'1.2-2' }} kg
+                                @if (pdf.orderTotalAmount != null) {
+                                · <strong>Tutar:</strong> {{ pdf.orderTotalAmount | number:'1.2-2' }} ₺
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pdf-meta-right">
+                        <div><strong>Sevk No:</strong> {{ pdf.shipmentNo }}</div>
+                        <div><strong>Sevk Tarihi:</strong> {{ pdf.shippedAt | date:'dd.MM.yyyy HH:mm' }}</div>
+                        <div><strong>Sipariş:</strong> {{ pdf.orderNo }}</div>
+                    </div>
+                </div>
+
+                <hr class="pdf-divider" />
+
+                <h4 class="pdf-section-title">Sevkiyat Özeti</h4>
+                <table class="pdf-table">
+                    <thead>
+                        <tr>
+                            <th>Sevk No</th>
+                            <th>İlgili Sipariş</th>
+                            <th>Net Ağırlık</th>
+                            <th>Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>{{ pdf.shipmentNo }}</strong></td>
+                            <td>{{ pdf.orderNo }}</td>
+                            <td>{{ (pdf.netWeightKg ?? 0) | number:'1.2-2' }} kg</td>
+                            <td>Sevk Edildi</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                @if (pdf.items?.length) {
+                <h4 class="pdf-section-title">Gönderilen Kalemler</h4>
+                <table class="pdf-table">
+                    <thead>
+                        <tr>
+                            <th>Kod</th>
+                            <th>Ürün / Parça Adı</th>
+                            <th>Adet</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (item of pdf.items; track $index) {
+                        <tr>
+                            <td>{{ item.internalCode || item.code || '-' }}</td>
+                            <td>{{ item.name || item.productName }}</td>
+                            <td>{{ item.quantity ?? item.totalPartCount }}</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+}

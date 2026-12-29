@@ -1,7 +1,11 @@
 <div class="page-header">
     <div>
         <h2>Parçalarım</h2>
-        <p class="subtitle">Firmalara özel kesim parçalarını, bağlı profilleri ve birim fiyatlarını yönetin.</p>
+        <p class="subtitle">
+            {{ user()?.role === 'Admin'
+                ? 'Firmalara özel kesim parçalarını, bağlı profilleri ve birim fiyatlarını yönetin.'
+                : 'Kayıtlı kesim parçalarınızı, bağlı profilleri ve birim fiyatlarınızı takip edin.' }}
+        </p>
     </div>
     <div class="header-actions">
         <button type="button" class="btn-icon-refresh" (click)="loadParts()" [disabled]="loading()" title="Yenile"
@@ -58,29 +62,16 @@
                     <th>Bağlı Profil</th>
                     <th>Kesim Boyu (mm)</th>
                     <th>Birim Fiyat</th>
-                    @if (user()?.role === 'Admin') {
                     <th class="col-actions">İşlem</th>
-                    }
                 </tr>
             </thead>
             <tbody>
                 @for (p of filteredParts(); track p.id) {
                 <tr>
                     <td>
-                        <div class="company-name-row">
-                            <div class="profile-cell">
-                                <strong class="profile-name">{{ p.name }}</strong>
-                                <span class="profile-code">{{ p.internalCode }}</span>
-                            </div>
-                            <button type="button" class="btn-info-icon" title="Parça detaylarını gör"
-                                aria-label="Parça detaylarını gör" (click)="openInfoModal(p)">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="10"></circle>
-                                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                                </svg>
-                            </button>
+                        <div class="profile-cell">
+                            <strong class="profile-name">{{ p.name }}</strong>
+                            <span class="profile-code">{{ p.internalCode }}</span>
                         </div>
                     </td>
                     <td>{{ p.customerPartCode || '-' }}</td>
@@ -92,9 +83,19 @@
                     </td>
                     <td><strong>{{ p.lengthMm }}</strong></td>
                     <td>{{ p.unitPrice | number:'1.2-2' }} ₺</td>
-                    @if (user()?.role === 'Admin') {
                     <td class="col-actions">
                         <div class="action-btns">
+                            <button type="button" class="btn-info-icon" title="Parça detaylarını gör"
+                                aria-label="Parça detaylarını gör" (click)="openInfoModal(p)">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                </svg>
+                            </button>
+
+                            @if (user()?.role === 'Admin') {
                             <button type="button" class="btn-icon-action edit" title="Düzenle"
                                 (click)="openEditModal(p)">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -115,13 +116,13 @@
                                 </svg>
                                 <span>Sil</span>
                             </button>
+                            }
                         </div>
                     </td>
-                    }
                 </tr>
                 } @empty {
                 <tr>
-                    <td [attr.colspan]="user()?.role === 'Admin' ? 6 : 5" class="empty">
+                    <td colspan="6" class="empty">
                         Aramaya uygun parça bulunamadı.
                     </td>
                 </tr>
@@ -272,7 +273,7 @@
 
                 <div class="info-item">
                     <span class="info-label">Bağlı Firma</span>
-                    <span class="info-value">{{ info.companyName || getCompanyName(info.companyId) }}</span>
+                    <span class="info-value">{{ info.companyName || getCompanyName(info.companyId) || user()?.username || '-' }}</span>
                 </div>
 
                 <div class="info-item full">

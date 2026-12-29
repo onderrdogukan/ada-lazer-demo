@@ -4,55 +4,150 @@
     <strong>{{ orders().length }}</strong>
   </div>
   <div class="kpi-card">
-    <span>Toplam Borç</span>
+    <span>{{ isAdmin() ? 'Toplam Alacak' : 'Toplam Borç' }}</span>
     <strong>{{ ledger()?.totalDebit ?? 0 | number:'1.2-2' }} ₺</strong>
   </div>
   <div class="kpi-card">
-    <span>Toplam Alacak</span>
+    <span>{{ isAdmin() ? 'Toplam Tahsilat' : 'Toplam Ödeme' }}</span>
     <strong>{{ ledger()?.totalCredit ?? 0 | number:'1.2-2' }} ₺</strong>
   </div>
   <div class="kpi-card highlight">
-    <span>Güncel Bakiye</span>
+    <span>{{ isAdmin() ? 'Kalan Alacak' : 'Kalan Borç' }}</span>
     <strong>{{ ledger()?.balance ?? 0 | number:'1.2-2' }} ₺</strong>
   </div>
 </div>
 
 <section class="panel">
   <h3>Sipariş Kuyruğu</h3>
-  <table>
-    <thead>
-      <tr>
-        <th>Sipariş No</th>
-        <th>Firma</th>
-        <th>Durum</th>
-        <th>Kuyruk</th>
-        <th>Tahmini Süre</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (order of orders(); track order.id) {
+  <div class="table-responsive">
+    <table>
+      <thead>
         <tr>
-          <td><strong>{{ order.orderNo }}</strong></td>
-          <td>{{ order.companyName }}</td>
-          <td>
-            <span class="badge" [ngClass]="getStatusClass(order.status)">
-              {{ getStatusLabel(order.status) }}
-            </span>
-          </td>
-          <td>
-            @if (order.queuePosition) {
-              <strong>#{{ order.queuePosition }}</strong>
-            } @else {
-              <span>-</span>
-            }
-          </td>
-          <td>{{ formatDuration(order.estimatedDurationSeconds) }}</td>
+          <th>Sipariş No</th>
+          <th>Firma</th>
+          <th>Durum</th>
+          <th>Kuyruk</th>
+          <th>Tahmini Süre</th>
+          <th class="col-actions">İşlem</th>
         </tr>
-      } @empty {
-        <tr>
-          <td colspan="5" style="text-align:center; color:#64748b;">Henüz sipariş yok.</td>
-        </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (order of activeQueueOrders(); track order.id) {
+          <tr>
+            <td><strong>{{ order.orderNo }}</strong></td>
+            <td>{{ order.companyName }}</td>
+            <td>
+              <span class="badge" [ngClass]="getStatusClass(order.status)">
+                {{ getStatusLabel(order.status) }}
+              </span>
+            </td>
+            <td>
+              @if (order.queuePosition) {
+                <strong>#{{ order.queuePosition }}</strong>
+              } @else {
+                <span>-</span>
+              }
+            </td>
+            <td>{{ formatDuration(order.estimatedDurationSeconds) }}</td>
+            <td class="col-actions">
+              <button type="button" class="btn-info-icon" title="Sipariş detaylarını gör"
+                aria-label="Sipariş detaylarını gör" (click)="openOrderInfo(order)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="empty">Şu an üretim kuyruğunda aktif sipariş yok.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 </section>
+
+<!-- SİPARİŞ DETAY MODALI -->
+@if (selectedOrderInfo(); as info) {
+<div class="modal-backdrop" (click)="closeOrderInfo()">
+  <div class="modal-card modal-info" (click)="$event.stopPropagation()">
+    <div class="modal-header dark">
+      <h3>Sipariş Detayları</h3>
+      <button class="close-btn light" type="button" (click)="closeOrderInfo()">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="info-hero">
+        <h4>{{ info.orderNo }}</h4>
+        <span class="badge" [ngClass]="getStatusClass(info.status)">
+          {{ getStatusLabel(info.status) }}
+        </span>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Firma</span>
+          <span class="info-value">{{ info.companyName || user()?.username || '-' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Kuyruk Sırası</span>
+          <span class="info-value">{{ info.queuePosition ? '#' + info.queuePosition : '-' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Toplam Parça</span>
+          <span class="info-value">{{ info.totalPartCount ?? 0 }} adet</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Tahmini Süre</span>
+          <span class="info-value">{{ formatDuration(info.estimatedDurationSeconds) }}</span>
+        </div>
+        <div class="info-item full">
+          <span class="info-label">Toplam Tutar</span>
+          <span class="info-value" style="font-size: 1.05rem; font-weight: 700;">
+            {{ (info.totalAmount ?? 0) | number:'1.2-2' }} ₺
+          </span>
+        </div>
+      </div>
+
+      @if (info.items?.length) {
+      <div class="section-box">
+        <div class="section-title">
+          <span>SİPARİŞ KALEMLERİ ({{ info.totalPartCount ?? 0 }} toplam parça)</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>İç Kod</th>
+              <th>Ürün Adı</th>
+              <th>Adet</th>
+              <th>Toplam Parça</th>
+              <th>Satır Tutarı</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of info.items; track item.productId) {
+            <tr>
+              <td><strong>{{ item.internalCode }}</strong></td>
+              <td>{{ item.name }}</td>
+              <td>{{ item.quantity }} adet</td>
+              <td><strong>{{ item.totalPartCount }} adet</strong></td>
+              <td><strong>{{ (item.lineTotal ?? 0) | number:'1.2-2' }} ₺</strong></td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+    </div>
+
+    <div class="modal-footer">
+      <a class="btn-primary-dark" routerLink="/orders" (click)="closeOrderInfo()">Siparişlerime Git</a>
+      <button type="button" class="btn-secondary" (click)="closeOrderInfo()">Kapat</button>
+    </div>
+  </div>
+</div>
+}

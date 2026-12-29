@@ -123,6 +123,41 @@ textarea,
   }
 }
 
+.toolbar-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0.65rem;
+}
+
+.filter-select,
+.status-filter,
+.company-filter {
+  width: 185px;
+  min-width: 185px;
+  flex-shrink: 0;
+}
+
+/* ng-select container'ı arama kutusuyla birebir aynı yükseklik ve kenarlığa getirir */
+.filter-select .ng-select-container,
+.status-filter .ng-select-container,
+.company-filter .ng-select-container {
+  min-height: 36px !important;
+  height: 36px !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  background-color: #ffffff !important;
+  font-size: 0.85rem !important;
+  box-shadow: none !important;
+}
+
+.filter-select.ng-select-focused .ng-select-container,
+.status-filter.ng-select-focused .ng-select-container,
+.company-filter.ng-select-focused .ng-select-container {
+  border-color: #0066a1 !important;
+  box-shadow: 0 0 0 3px rgba(0, 102, 161, 0.12) !important;
+}
+
 @media (max-width: 768px) {
   .info-grid {
     grid-template-columns: 1fr;
