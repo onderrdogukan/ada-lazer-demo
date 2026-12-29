@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AuthService } from '../../services/auth.service';
+import { ConfirmService } from '../../services/confirm.service';
 
 export interface AppFileItem {
   id: number;
@@ -13,6 +14,7 @@ export interface AppFileItem {
   originalFileName: string;
   contentType: string;
   sizeBytes: number;
+  uploadedByUsername: string;
   uploadedAt: string;
 }
 
@@ -32,6 +34,7 @@ export class Files implements OnInit {
   private http = inject(HttpClient);
   private auth = inject(AuthService);
   private apiUrl = 'http://localhost:5078/api';
+  private confirmService = inject(ConfirmService);
 
   user = signal(this.auth.getUser());
   isAdmin = computed(() => this.user()?.role === 'Admin');
@@ -57,7 +60,7 @@ export class Files implements OnInit {
   selectedUploadFile: File | null = null;
   uploadForm = {
     companyId: null as number | null,
-    category: 'Cad'
+    category: 'CadDrawing'
   };
 
   categoryOptions = [
@@ -95,7 +98,7 @@ export class Files implements OnInit {
   loadCompanies(): void {
     this.http.get<CompanyOption[]>(`${this.apiUrl}/companies`).subscribe({
       next: data => this.companies.set(data),
-      error: () => {}
+      error: () => { }
     });
   }
 
@@ -185,8 +188,15 @@ export class Files implements OnInit {
     });
   }
 
-  deleteFile(f: AppFileItem): void {
-    if (!confirm(`"${f.originalFileName}" dosyasını silmek istediğinize emin misiniz?`)) return;
+  async deleteFile(f: AppFileItem): Promise<void> {
+    const ok = await this.confirmService.confirm({
+      title: 'Dosyayı Sil',
+      message: `"${f.originalFileName}" dosyasını silmek istediğinize emin misiniz?`,
+      confirmText: 'Evet, Sil',
+      cancelText: 'İptal',
+      danger: true
+    });
+    if (!ok) return;
 
     this.http.delete(`${this.apiUrl}/files/${f.id}`).subscribe({
       next: () => {
@@ -195,6 +205,13 @@ export class Files implements OnInit {
       },
       error: err => this.error.set(err?.error?.message || 'Dosya silinemedi.')
     });
+  }
+
+  canDelete(f: AppFileItem): boolean {
+    if (this.isAdmin()) return true;
+    const uploader = (f.uploadedByUsername ?? '').trim().toLowerCase();
+    const current = (this.user()?.username ?? this.auth.getUser()?.username ?? '').trim().toLowerCase();
+    return !!uploader && uploader === current;
   }
 
   openInfoModal(f: AppFileItem): void {

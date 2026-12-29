@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { Landing } from './pages/landing/landing';
 import { Login } from './pages/login/login';
 import { MainLayout } from './layout/main-layout/main-layout';
 import { Dashboard } from './pages/dashboard/dashboard';
@@ -13,6 +14,7 @@ import { Files } from './pages/files/files';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
+  { path: '', component: Landing, pathMatch: 'full' },
   { path: 'login', component: Login },
   {
     path: '',
@@ -27,9 +29,8 @@ export const routes: Routes = [
       { path: 'orders', component: Orders },
       { path: 'shipments', component: Shipments },
       { path: 'ledger', component: Ledger },
-      { path: 'files', component: Files },
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
+      { path: 'files', component: Files }
     ]
   },
-  { path: '**', redirectTo: 'dashboard' }
+  { path: '**', redirectTo: '' }
 ];

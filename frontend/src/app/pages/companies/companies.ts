@@ -333,24 +333,26 @@ export class Companies implements OnInit {
     });
   }
 
-  async deleteCompany(company: any): Promise<void> {
-  const ok = await this.confirmService.confirm({
-    title: 'Firmayı Sil',
-    message: 'Bu firmayı ve bağlı kullanıcı hesabını silmek istediğinize emin misiniz?',
-    confirmText: 'Evet, Sil',
-    cancelText: 'İptal',
-    danger: true
-  });
-  if (!ok) return;
+  async deleteCompany(id: number): Promise<void> {
+    if (!id) return;
 
-  this.http.delete(`${this.apiUrl}/companies/${company.id}`).subscribe({
-    next: () => {
-      this.message.set('Firma silindi.');
-      this.loadCompanies();
-    },
-    error: (err) => {
-      this.error.set(err.error?.message || 'Firma silinemedi.');
-    }
-  });
-}
+    const ok = await this.confirmService.confirm({
+      title: 'Firmayı Sil',
+      message: 'Bu firmayı ve bağlı kullanıcı hesabını silmek istediğinize emin misiniz?',
+      confirmText: 'Evet, Sil',
+      cancelText: 'İptal',
+      danger: true
+    });
+    if (!ok) return;
+
+    this.http.delete(`${this.apiUrl}/companies/${id}`).subscribe({
+      next: () => {
+        this.message.set('Firma silindi.');
+        this.loadCompanies();
+      },
+      error: (err) => {
+        this.error.set(err.error?.message || 'Firma silinemedi.');
+      }
+    });
+  }
 }

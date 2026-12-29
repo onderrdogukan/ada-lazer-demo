@@ -26,5 +26,6 @@ public enum FileCategory
 {
     Shared = 1,     // Gönderilen / Alınan
     Image = 2,      // Görseller
-    CadDrawing = 3  // Çizim Dosyaları (.dwg, .dxf, .step)
+    CadDrawing = 3,  // Çizim Dosyaları (.dwg, .dxf, .step)
+    Pdf = 4,
 }

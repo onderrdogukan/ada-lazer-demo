@@ -1,0 +1,337 @@
+<div class="landing-page" [class.light-mode]="!isDark()">
+    <header class="navbar">
+        <div class="container nav-inner">
+            <div class="brand">
+                <img
+                    [src]="isDark() ? 'ada-lazer-logo-dark.png' : 'ada-lazer-logo.png'"
+                    alt="Ada Lazer Logo"
+                    class="brand-logo"
+                />
+                <span class="brand-text">Ada Lazer Metal</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#ozellikler" (click)="scrollTo($event, 'ozellikler')">Modüller</a>
+                <a href="#surec" (click)="scrollTo($event, 'surec')">Süreç</a>
+                <a href="#hakkimizda" (click)="scrollTo($event, 'hakkimizda')">Hakkımızda</a>
+                <a href="#iletisim" (click)="scrollTo($event, 'iletisim')">İletişim</a>
+
+                <button
+                    type="button"
+                    class="btn-theme"
+                    (click)="toggleTheme()"
+                    [title]="isDark() ? 'Açık moda geç' : 'Koyu moda geç'"
+                    aria-label="Tema değiştir"
+                >
+                    @if (isDark()) {
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    } @else {
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    }
+                </button>
+
+                <a class="btn-nav" [routerLink]="isLoggedIn() ? '/dashboard' : '/login'">
+                    {{ isLoggedIn() ? 'Panele Git' : 'Giriş Yap' }}
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-glow"></div>
+            <div class="container hero-grid">
+                <div class="hero-copy">
+                    <span class="hero-badge">B2B ERP & Üretim Takip Portalı</span>
+                    <h1>Lazer kesim siparişlerinizi tek ekrandan yönetin.</h1>
+                    <p class="hero-desc">
+                        Üretim kuyruğu, canlı kesim ilerlemesi, sevkiyat irsaliyeleri, cari hesap hareketleri
+                        ve teknik çizim dosyalarını müşterilerinizle güvenle paylaşın.
+                    </p>
+                    <div class="hero-actions">
+                        <a class="btn-primary" [routerLink]="isLoggedIn() ? '/dashboard' : '/login'">
+                            {{ isLoggedIn() ? 'Panele Git' : 'Giriş Yap' }}
+                        </a>
+                        <a class="btn-ghost" href="#ozellikler" (click)="scrollTo($event, 'ozellikler')">
+                            Özellikleri İncele
+                        </a>
+                    </div>
+                    <div class="trust-row">
+                        <div class="trust-item">
+                            <strong>7/24</strong>
+                            <span>Online Takip</span>
+                        </div>
+                        <div class="trust-divider"></div>
+                        <div class="trust-item">
+                            <strong>Anlık</strong>
+                            <span>Kuyruk Sırası</span>
+                        </div>
+                        <div class="trust-divider"></div>
+                        <div class="trust-item">
+                            <strong>PDF</strong>
+                            <span>İrsaliye & Cari</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-card">
+                    <div class="preview-header">
+                        <span class="dot green"></span>
+                        <strong>Canlı Üretim Özeti</strong>
+                        <span class="live-tag">CANLI</span>
+                    </div>
+
+                    <div class="preview-row">
+                        <div class="row-left">
+                            <strong>ALM-S-00009</strong>
+                            <span>ABC Metal San. Tic.</span>
+                        </div>
+                        <span class="pill cutting">Kesimde</span>
+                    </div>
+
+                    <div class="preview-row">
+                        <div class="row-left">
+                            <strong>ALM-S-00008</strong>
+                            <span>ALM-SVK-00004</span>
+                        </div>
+                        <span class="pill shipped">Sevk Edildi</span>
+                    </div>
+
+                    <div class="preview-row">
+                        <div class="row-left">
+                            <strong>ALM-S-00007</strong>
+                            <span>Kuyruk Sırası: #2</span>
+                        </div>
+                        <span class="pill queue">Kuyrukta</span>
+                    </div>
+
+                    <div class="preview-progress">
+                        <div class="prog-label">
+                            <span>Aktif Kesim İlerlemesi</span>
+                            <strong>%68</strong>
+                        </div>
+                        <div class="prog-track">
+                            <div class="prog-fill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="ozellikler" class="features">
+            <div class="container">
+                <div class="section-head">
+                    <h2>Portal Modülleri</h2>
+                    <p>Üretimden sevkiyata tüm B2B süreçleri tek çatı altında.</p>
+                </div>
+
+                <div class="feature-grid">
+                    <article class="feature-card">
+                        <div class="icon-box">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                            </svg>
+                        </div>
+                        <h3>Canlı Üretim & Kuyruk</h3>
+                        <p>Siparişlerin kuyruk sırasını, tahmini bitiş süresini ve anlık kesim durumunu takip edin.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="icon-box">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="1" y="3" width="15" height="13"></rect>
+                                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                            </svg>
+                        </div>
+                        <h3>Sevkiyat & İrsaliye</h3>
+                        <p>Sevk edilen siparişlerin net ağırlık bilgilerini ve irsaliye PDF belgelerini görüntüleyin.
+                        </p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="icon-box">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="1" x2="12" y2="23"></line>
+                                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                            </svg>
+                        </div>
+                        <h3>Cari Hesap & Dekont</h3>
+                        <p>Fatura ve tahsilat hareketlerini, güncel bakiye durumunu anlık olarak inceleyin.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="icon-box">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                            </svg>
+                        </div>
+                        <h3>Teknik Dosya Paylaşımı</h3>
+                        <p>DXF, DWG, STEP çizimlerini, PDF belgelerini ve görselleri firma bazlı güvenle saklayın.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="surec" class="workflow">
+            <div class="container">
+                <div class="section-head">
+                    <h2>Nasıl Çalışır?</h2>
+                    <p>Üç adımda siparişten teslime şeffaf süreç.</p>
+                </div>
+
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <span class="step-num">01</span>
+                        <h4>Sipariş & Çizim Yükleme</h4>
+                        <p>Ürün ve parça seçimini yapıp DXF/PDF dosyalarınızı doğrudan sisteme yükleyin.</p>
+                    </div>
+
+                    <div class="step-card">
+                        <span class="step-num">02</span>
+                        <h4>Kuyruk & Kesim Takibi</h4>
+                        <p>Siparişiniz üretime alındığında kuyruk sırasını ve kesim yüzdesini canlı izleyin.</p>
+                    </div>
+
+                    <div class="step-card">
+                        <span class="step-num">03</span>
+                        <h4>Sevkiyat & Cari Kayıt</h4>
+                        <p>İrsaliye PDF’inizi indirin, net ağırlık ve güncel cari bakiyenizi anında kontrol edin.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="hakkimizda" class="about">
+            <div class="container about-grid">
+                <div class="about-copy">
+                    <span class="section-tag">KURUMSAL</span>
+                    <h2>Hakkımızda</h2>
+                    <p>
+                        <strong>Ada Lazer Metal</strong> olarak Kayseri Organize Sanayi Bölgesi'nde hassas
+                        lazer kesim, metal işleme ve fason üretim alanlarında kurumsal iş ortaklarımıza
+                        hizmet veriyoruz.
+                    </p>
+                    <p>
+                        Modern makine parkurumuz ve dijital üretim takip altyapımız sayesinde siparişten
+                        sevkiyata kadar tüm süreçleri şeffaf, hızlı ve izlenebilir şekilde yönetiyoruz.
+                    </p>
+                </div>
+
+                <div class="about-stats">
+                    <div class="stat-box">
+                        <strong>Yüksek Hassasiyet</strong>
+                        <span>DXF / DWG / STEP çizimlerle milimetrik kesim</span>
+                    </div>
+                    <div class="stat-box">
+                        <strong>Zamanında Teslimat</strong>
+                        <span>Planlı üretim kuyruğu ve canlı durum takibi</span>
+                    </div>
+                    <div class="stat-box">
+                        <strong>Şeffaf Muhasebe</strong>
+                        <span>İrsaliye PDF ve anlık cari hesap mutabakatı</span>
+                    </div>
+                    <div class="stat-box">
+                        <strong>B2B Destek</strong>
+                        <span>Her firmaya özel portal hesabı ve dosya alanı</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="iletisim" class="contact">
+            <div class="container">
+                <div class="section-head">
+                    <h2>İletişim</h2>
+                    <p>Teklif, teknik çizim veya portal desteği için bize ulaşabilirsiniz.</p>
+                </div>
+
+                <div class="contact-grid">
+                    <div class="contact-card">
+                        <div class="contact-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                                </path>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="contact-label">Telefon</span>
+                            <a class="contact-value" href="tel:+905326860535">+90 532 686 05 35</a>
+                        </div>
+                    </div>
+
+                    <div class="contact-card">
+                        <div class="contact-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z">
+                                </path>
+                                <polyline points="22,6 12,13 2,6"></polyline>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="contact-label">E-posta</span>
+                            <a class="contact-value" href="mailto:info@adalazer.com">info@adalazer.com</a>
+                        </div>
+                    </div>
+
+                    <div class="contact-card">
+                        <div class="contact-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="contact-label">Adres</span>
+                            <span class="contact-value">Camikebir Mahallesi, 5064.Sk, No:4, Kocasinan / Kayseri</span>
+                        </div>
+                    </div>
+
+                    <div class="contact-card">
+                        <div class="contact-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="contact-label">Çalışma Saatleri</span>
+                            <span class="contact-value">Pzt - Cmt: 08:30 - 18:30</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <span>© 2026 Ada Lazer Metal</span>
+            <span>Kayseri • B2B ERP Portalı</span>
+        </div>
+    </footer>
+</div>

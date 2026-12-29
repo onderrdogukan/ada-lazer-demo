@@ -64,20 +64,9 @@
         @for (c of filteredCompanies(); track c.id) {
         <tr>
           <td>
-            <div class="company-name-row">
-              <div class="profile-cell">
-                <strong class="profile-name">{{ c.name }}</strong>
-                <span class="profile-code">{{ c.taxNumber || 'Vergi No belirtilmedi' }}</span>
-              </div>
-              <button type="button" class="btn-info-icon" title="Firma detaylarını gör"
-                aria-label="Firma detaylarını gör" (click)="openInfoModal(c)">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <line x1="12" y1="16" x2="12" y2="12"></line>
-                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                </svg>
-              </button>
+            <div class="profile-cell">
+              <strong class="profile-name">{{ c.name }}</strong>
+              <span class="profile-code">{{ c.taxNumber || 'Vergi No belirtilmedi' }}</span>
             </div>
           </td>
           <td>{{ formatPhone(c.phone) }}</td>
@@ -93,6 +82,15 @@
           <td>{{ c.createdAt | date:'dd.MM.yyyy' }}</td>
           <td class="col-actions">
             <div class="action-btns">
+              <button type="button" class="btn-info-icon" title="Firma detaylarını gör"
+                aria-label="Firma detaylarını gör" (click)="openInfoModal(c)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+              </button>
               <button type="button" class="btn-icon-action edit" title="Düzenle" (click)="openEditModal(c)">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round">

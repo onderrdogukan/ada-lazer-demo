@@ -60,6 +60,11 @@ public class FilesController : ControllerBase
                 Category = f.Category.ToString(),
                 f.OriginalFileName,
                 f.ContentType,
+                f.UploadedByUserId,
+                UploadedByUsername = _db.Users
+                    .Where(u => u.Id == f.UploadedByUserId)
+                    .Select(u => u.Username)
+                    .FirstOrDefault(),
                 f.SizeBytes,
                 f.UploadedAt
             })
@@ -76,7 +81,8 @@ public class FilesController : ControllerBase
         if (record == null)
             return NotFound(new { message = "Dosya bulunamadý." });
 
-        if (User.IsInRole("Customer") && record.CompanyId != GetCurrentCompanyId())
+        if (User.IsInRole("Customer") &&
+            (record.CompanyId != GetCurrentCompanyId() || record.UploadedByUserId != GetCurrentUserId()))
             return Forbid();
 
         if (System.IO.File.Exists(record.StoragePath))

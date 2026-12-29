@@ -1,5 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, PLATFORM_ID, inject, signal } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
@@ -12,23 +12,46 @@ import { AuthService } from '../../services/auth.service';
 })
 export class MainLayout {
   auth = inject(AuthService);
+  private platformId = inject(PLATFORM_ID);
+
   user = signal(this.auth.getUser());
-  isSidebarCollapsed = signal(
-    window.innerWidth <= 768
-      ? true
-      : localStorage.getItem('sidebarCollapsed') === 'true'
-  );
+  isDark = signal(false);
+  isSidebarCollapsed = signal(false);
+
+  constructor() {
+    if (isPlatformBrowser(this.platformId)) {
+      this.isSidebarCollapsed.set(
+        window.innerWidth <= 768
+          ? true
+          : localStorage.getItem('sidebarCollapsed') === 'true'
+      );
+
+      const savedTheme = localStorage.getItem('landing-theme');
+      const dark = savedTheme === 'dark';
+      this.isDark.set(dark);
+      document.body.classList.toggle('dark-mode', dark);
+    }
+  }
+
+  toggleTheme(): void {
+    const next = !this.isDark();
+    this.isDark.set(next);
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem('landing-theme', next ? 'dark' : 'light');
+      document.body.classList.toggle('dark-mode', next);
+    }
+  }
 
   toggleSidebar(): void {
     const next = !this.isSidebarCollapsed();
     this.isSidebarCollapsed.set(next);
-    if (window.innerWidth > 768) {
+    if (isPlatformBrowser(this.platformId) && window.innerWidth > 768) {
       localStorage.setItem('sidebarCollapsed', String(next));
     }
   }
 
   closeOnMobile(): void {
-    if (window.innerWidth <= 768) {
+    if (isPlatformBrowser(this.platformId) && window.innerWidth <= 768) {
       this.isSidebarCollapsed.set(true);
     }
   }

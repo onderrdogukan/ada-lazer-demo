@@ -1,42 +1,67 @@
-import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, PLATFORM_ID, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './login.html',
   styleUrl: './login.scss'
 })
 export class Login {
   private auth = inject(AuthService);
   private router = inject(Router);
+  private platformId = inject(PLATFORM_ID);
 
-  username = '';
+  email = '';
   password = '';
-  loading = signal(false);
-  error = signal('');
+  showPassword = signal(false);
+  isLoading = signal(false);
+  errorMessage = signal('');
+  isDark = signal(true);
+
+  constructor() {
+    if (isPlatformBrowser(this.platformId)) {
+      const savedTheme = localStorage.getItem('landing-theme');
+      if (savedTheme === 'light') {
+        this.isDark.set(false);
+      }
+    }
+  }
+
+  toggleTheme(): void {
+    const next = !this.isDark();
+    this.isDark.set(next);
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem('landing-theme', next ? 'dark' : 'light');
+    }
+  }
+
+  togglePassword(): void {
+    this.showPassword.set(!this.showPassword());
+  }
 
   onSubmit(): void {
-    if (!this.username || !this.password) {
-      this.error.set('Kullanıcı adı ve şifre zorunludur.');
+    if (!this.email.trim() || !this.password) {
+      this.errorMessage.set('Lütfen e-posta ve şifre alanlarını doldurun.');
       return;
     }
 
-    this.loading.set(true);
-    this.error.set('');
+    this.isLoading.set(true);
+    this.errorMessage.set('');
 
-    this.auth.login(this.username, this.password).subscribe({
+    // Kendi AuthService metoduna göre uyarlayabilirsin
+    this.auth.login(this.email.trim(), this.password).subscribe({
       next: () => {
-        this.loading.set(false);
+        this.isLoading.set(false);
         this.router.navigate(['/dashboard']);
       },
       error: (err) => {
-        this.loading.set(false);
-        this.error.set(err.error?.message || 'Giriş başarısız. Bilgileri kontrol edin.');
+        this.isLoading.set(false);
+        this.errorMessage.set(err?.error?.message || 'E-posta veya şifre hatalı.');
       }
     });
   }

@@ -1,5 +1,5 @@
-import { Component, OnInit, inject, signal, computed, HostListener } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, signal, computed, HostListener, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -16,6 +16,7 @@ import { ConfirmService } from '../../services/confirm.service';
 export class Ledger implements OnInit {
   private http = inject(HttpClient);
   private confirmService = inject(ConfirmService);
+  private platformId = inject(PLATFORM_ID);
   auth = inject(AuthService);
   private readonly apiUrl = 'http://localhost:5078/api';
 
@@ -29,6 +30,11 @@ export class Ledger implements OnInit {
   saving = signal(false);
   isModalOpen = signal(false);
   selectedInfo = signal<any | null>(null);
+
+  // PDF Önizleme state
+  selectedPdfTransaction = signal<any | null>(null);
+  pdfZoom = signal(100);
+  downloadingPdf = signal(false);
 
   message = signal('');
   error = signal('');
@@ -138,8 +144,81 @@ export class Ledger implements OnInit {
     this.selectedInfo.set(null);
   }
 
+  // ===== PDF DEKONT / MAKBUZ =====
+  openPdfModal(t: any): void {
+    this.pdfZoom.set(100);
+    this.selectedPdfTransaction.set(t);
+  }
+
+  closePdfModal(): void {
+    this.selectedPdfTransaction.set(null);
+  }
+
+  zoomIn(): void {
+    this.pdfZoom.update(z => Math.min(180, z + 15));
+  }
+
+  zoomOut(): void {
+    this.pdfZoom.update(z => Math.max(50, z - 15));
+  }
+
+  sharePdfOnWhatsApp(t: any): void {
+    const isPayment = t.type === 'Payment';
+    const docTitle = isPayment ? 'Tahsilat Makbuzu' : 'Borç / Hesap Dekontu';
+    const amount = isPayment ? Number(t.credit ?? 0) : Number(t.debit ?? 0);
+    const text =
+      `Ada Lazer Metal — ${docTitle}\n` +
+      `Ref No: ${t.referenceNo}\n` +
+      `Firma: ${t.companyName || this.user()?.username || '-'}\n` +
+      `Tutar: ${amount.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺` +
+      (t.paymentMethod ? `\nYöntem: ${t.paymentMethod}` : '') +
+      (t.description ? `\nAçıklama: ${t.description}` : '');
+
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  }
+
+  async downloadLedgerPdf(t: any): Promise<void> {
+    if (!isPlatformBrowser(this.platformId)) return;
+
+    const element = document.getElementById('ledger-pdf-sheet');
+    if (!element) return;
+
+    const prevTransform = element.style.transform;
+    const prevBoxShadow = element.style.boxShadow;
+    element.style.transform = 'none';
+    element.style.boxShadow = 'none';
+
+    this.downloadingPdf.set(true);
+    try {
+      const html2pdf = (await import('html2pdf.js')).default;
+      await html2pdf()
+        .set({
+          margin: [8, 8, 8, 8],
+          filename: `${t.referenceNo}.pdf`,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            windowWidth: 794
+          },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        })
+        .from(element)
+        .save();
+    } finally {
+      element.style.transform = prevTransform;
+      element.style.boxShadow = prevBoxShadow;
+      this.downloadingPdf.set(false);
+    }
+  }
+
   @HostListener('document:keydown.escape')
   onEscape(): void {
+    if (this.selectedPdfTransaction()) {
+      this.closePdfModal();
+      return;
+    }
     if (this.selectedInfo()) {
       this.closeInfoModal();
       return;
@@ -213,9 +292,9 @@ export class Ledger implements OnInit {
   }
 
   getTypeLabel(type: string): string {
-  if (type === 'Payment') {
-    return this.isAdmin() ? 'Tahsilat' : 'Ödeme';
+    if (type === 'Payment') {
+      return this.isAdmin() ? 'Tahsilat' : 'Ödeme';
+    }
+    return this.isAdmin() ? 'Fatura / Alacak' : 'Fatura / Borç';
   }
-  return this.isAdmin() ? 'Fatura / Alacak' : 'Fatura / Borç';
-}
 }
