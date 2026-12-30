@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { Landing } from './pages/landing/landing';
 import { Login } from './pages/login/login';
+import { ChangePassword } from './pages/change-password/change-password';
 import { MainLayout } from './layout/main-layout/main-layout';
 import { Dashboard } from './pages/dashboard/dashboard';
 import { Companies } from './pages/companies/companies';
@@ -12,14 +13,16 @@ import { Shipments } from './pages/shipments/shipments';
 import { Ledger } from './pages/ledger/ledger';
 import { Files } from './pages/files/files';
 import { authGuard } from './guards/auth.guard';
+import { forcePasswordChangeGuard } from './core/force-password-change-guard';
 
 export const routes: Routes = [
   { path: '', component: Landing, pathMatch: 'full' },
   { path: 'login', component: Login },
+  { path: 'change-password', component: ChangePassword, canActivate: [authGuard] },
   {
     path: '',
     component: MainLayout,
-    canActivate: [authGuard],
+    canActivate: [authGuard, forcePasswordChangeGuard],
     children: [
       { path: 'dashboard', component: Dashboard },
       { path: 'companies', component: Companies },

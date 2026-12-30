@@ -1,54 +1,62 @@
 <div class="kpi-grid">
   <div class="kpi-card">
-    <span>Toplam Sipariş</span>
-    <strong>{{ orders().length }}</strong>
+    <span class="kpi-label">Toplam Sipariş</span>
+    <strong class="kpi-value">{{ orders().length }}</strong>
   </div>
   <div class="kpi-card">
-    <span>{{ isAdmin() ? 'Toplam Alacak' : 'Toplam Borç' }}</span>
-    <strong>{{ ledger()?.totalDebit ?? 0 | number:'1.2-2' }} ₺</strong>
+    <span class="kpi-label">{{ isAdmin() ? 'Toplam Alacak' : 'Toplam Borç' }}</span>
+    <strong class="kpi-value">{{ ledger()?.totalDebit ?? 0 | number:'1.2-2' }} ₺</strong>
   </div>
   <div class="kpi-card">
-    <span>{{ isAdmin() ? 'Toplam Tahsilat' : 'Toplam Ödeme' }}</span>
-    <strong>{{ ledger()?.totalCredit ?? 0 | number:'1.2-2' }} ₺</strong>
+    <span class="kpi-label">{{ isAdmin() ? 'Toplam Tahsilat' : 'Toplam Ödeme' }}</span>
+    <strong class="kpi-value">{{ ledger()?.totalCredit ?? 0 | number:'1.2-2' }} ₺</strong>
   </div>
   <div class="kpi-card highlight">
-    <span>{{ isAdmin() ? 'Kalan Alacak' : 'Kalan Borç' }}</span>
-    <strong>{{ ledger()?.balance ?? 0 | number:'1.2-2' }} ₺</strong>
+    <span class="kpi-label">{{ isAdmin() ? 'Kalan Alacak' : 'Kalan Borç' }}</span>
+    <strong class="kpi-value">{{ ledger()?.balance ?? 0 | number:'1.2-2' }} ₺</strong>
   </div>
 </div>
 
-<section class="panel">
-  <h3>Sipariş Kuyruğu</h3>
+<!-- SİPARİŞ KUYRUĞU PANELİ (MAX 5 KAYIT) -->
+<section class="panel queue-panel">
+  <div class="panel-header">
+    <div class="panel-title-group">
+      <h3>Sipariş Kuyruğu</h3>
+      <span class="queue-count">{{ activeQueueOrders().length }} aktif</span>
+    </div>
+    <a routerLink="/orders" class="panel-link">Tüm Siparişler →</a>
+  </div>
+
   <div class="table-responsive">
     <table>
       <thead>
         <tr>
-          <th>Sipariş No</th>
-          <th>Firma</th>
-          <th>Durum</th>
-          <th>Kuyruk</th>
-          <th>Tahmini Süre</th>
+          <th class="align-left">Sipariş No</th>
+          <th class="align-left">Firma</th>
+          <th class="align-center">Durum</th>
+          <th class="align-center">Kuyruk</th>
+          <th class="align-right">Tahmini Süre</th>
           <th class="col-actions">İşlem</th>
         </tr>
       </thead>
       <tbody>
-        @for (order of activeQueueOrders(); track order.id) {
+        @for (order of activeQueueOrders().slice(0, 5); track order.id) {
           <tr>
-            <td><strong>{{ order.orderNo }}</strong></td>
-            <td>{{ order.companyName }}</td>
-            <td>
+            <td class="align-left"><strong>{{ order.orderNo }}</strong></td>
+            <td class="align-left">{{ order.companyName }}</td>
+            <td class="align-center">
               <span class="badge" [ngClass]="getStatusClass(order.status)">
                 {{ getStatusLabel(order.status) }}
               </span>
             </td>
-            <td>
+            <td class="align-center">
               @if (order.queuePosition) {
                 <strong>#{{ order.queuePosition }}</strong>
               } @else {
                 <span>-</span>
               }
             </td>
-            <td>{{ formatDuration(order.estimatedDurationSeconds) }}</td>
+            <td class="align-right">{{ formatDuration(order.estimatedDurationSeconds) }}</td>
             <td class="col-actions">
               <button type="button" class="btn-info-icon" title="Sipariş detaylarını gör"
                 aria-label="Sipariş detaylarını gör" (click)="openOrderInfo(order)">
@@ -68,6 +76,37 @@
         }
       </tbody>
     </table>
+  </div>
+
+  @if (activeQueueOrders().length > 5) {
+    <div class="panel-footer-link">
+      <a routerLink="/orders">
+        + {{ activeQueueOrders().length - 5 }} aktif sipariş daha — Tümünü Gör →
+      </a>
+    </div>
+  }
+</section>
+
+<!-- TAHSİLAT / ÖDEME ORANI (TEK SADE BAR) -->
+@let debit = ledger()?.totalDebit ?? 0;
+@let credit = ledger()?.totalCredit ?? 0;
+@let ratio = debit > 0 ? (credit / debit) * 100 : 0;
+
+<section class="panel ratio-panel">
+  <div class="ratio-row">
+    <div class="ratio-meta">
+      <span class="ratio-title">{{ isAdmin() ? 'Tahsilat Oranı' : 'Ödeme Oranı' }}</span>
+      <span class="ratio-sub">
+        {{ credit | number:'1.2-2' }} ₺ / {{ debit | number:'1.2-2' }} ₺
+      </span>
+    </div>
+    <div class="ratio-right">
+      <strong class="ratio-percent">%{{ ratio > 100 ? 100 : (ratio | number:'1.0-0') }}</strong>
+      <a routerLink="/ledger" class="panel-link">Cari Hesap →</a>
+    </div>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" [style.width.%]="ratio > 100 ? 100 : ratio"></div>
   </div>
 </section>
 

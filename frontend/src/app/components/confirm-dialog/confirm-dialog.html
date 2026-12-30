@@ -1,0 +1,32 @@
+@if (confirmService.isOpen()) {
+<div class="confirm-backdrop" (click)="confirmService.cancel()">
+  <div class="confirm-card" (click)="$event.stopPropagation()">
+    <div class="confirm-header">
+      <h3>{{ confirmService.options().title }}</h3>
+      <button type="button" class="confirm-close" (click)="confirmService.cancel()">×</button>
+    </div>
+
+    <div class="confirm-body">
+      <div class="confirm-icon" [class.danger]="confirmService.options().danger">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+      <p class="confirm-message">{{ confirmService.options().message }}</p>
+    </div>
+
+    <div class="confirm-footer">
+      <button type="button" class="btn-cancel" (click)="confirmService.cancel()">
+        {{ confirmService.options().cancelText }}
+      </button>
+      <button type="button" class="btn-confirm" [class.danger]="confirmService.options().danger"
+        (click)="confirmService.accept()">
+        {{ confirmService.options().confirmText }}
+      </button>
+    </div>
+  </div>
+</div>
+}

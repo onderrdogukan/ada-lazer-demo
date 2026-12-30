@@ -92,8 +92,8 @@ public class PartsController : ControllerBase
         if (request.LengthMm <= 0)
             return BadRequest(new { message = "Kesim boyu 0'dan büyük olmalýdýr." });
 
-        if (request.UnitPrice < 0)
-            return BadRequest(new { message = "Birim fiyat negatif olamaz." });
+        if (request.UnitPrice <= 0)
+            return BadRequest(new { message = "Birim fiyat 0'dan büyük olmalýdýr." });
 
         var profile = await _db.Profiles.FirstOrDefaultAsync(p => p.Id == request.ProfileId);
         if (profile == null)
@@ -147,8 +147,8 @@ public class PartsController : ControllerBase
         if (request.LengthMm <= 0)
             return BadRequest(new { message = "Kesim boyu 0'dan büyük olmalýdýr." });
 
-        if (request.UnitPrice < 0)
-            return BadRequest(new { message = "Birim fiyat negatif olamaz." });
+        if (request.UnitPrice <= 0)
+            return BadRequest(new { message = "Birim fiyat 0'dan büyük olmalýdýr." });
 
         var part = await _db.Parts.FirstOrDefaultAsync(p => p.Id == partId);
         if (part == null)

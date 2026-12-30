@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="tr">
 
 <head>
   <meta charset="utf-8">
@@ -13,6 +13,17 @@
 </head>
 
 <body>
+  <!-- FOUC (Tema Parlaması) Önleyici Script -->
+  <script>
+    try {
+      if (localStorage.getItem('landing-theme') === 'dark') {
+        document.documentElement.classList.add('dark-mode');
+        document.addEventListener('DOMContentLoaded', () => {
+          document.body.classList.add('dark-mode');
+        });
+      }
+    } catch (e) { }
+  </script>
   <app-root></app-root>
 </body>
 

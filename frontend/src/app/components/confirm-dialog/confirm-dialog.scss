@@ -1,0 +1,190 @@
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 1rem;
+}
+
+.confirm-card {
+  background: #ffffff;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 420px;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+  animation: confirmPop 0.14s ease-out;
+}
+
+@keyframes confirmPop {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.confirm-header {
+  background: #0f172a;
+  color: #ffffff;
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+.confirm-close {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: #e2e8f0;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+}
+
+.confirm-body {
+  padding: 1.5rem 1.25rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.confirm-icon {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #e0f2fe;
+  color: #0284c7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &.danger {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+}
+
+.confirm-message {
+  margin: 0.25rem 0 0;
+  font-size: 0.94rem;
+  color: #334155;
+  line-height: 1.5;
+}
+
+.confirm-footer {
+  padding: 0.9rem 1.25rem;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.btn-cancel {
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    background: #f1f5f9;
+  }
+}
+
+.btn-confirm {
+  padding: 0.5rem 1.1rem;
+  border-radius: 8px;
+  border: none;
+  background: #0284c7;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    opacity: 0.92;
+  }
+
+  &.danger {
+    background: #dc2626;
+
+    &:hover {
+      background: #b91c1c;
+    }
+  }
+}
+
+/* ===== KOYU MOD (DARK MODE) ===== */
+:host-context(body.dark-mode) {
+  .confirm-card {
+    background: #0f1f35;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    box-shadow: 0 20px 45px rgba(2, 6, 23, 0.65);
+  }
+
+  .confirm-header {
+    background: #0b1727;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+
+  .confirm-body {
+    background: #0f1f35;
+  }
+
+  .confirm-icon {
+    background: rgba(14, 165, 233, 0.16);
+    color: #38bdf8;
+
+    &.danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #f87171;
+    }
+  }
+
+  .confirm-message {
+    color: #e2e8f0;
+  }
+
+  .confirm-footer {
+    background: #0b1727;
+    border-top-color: rgba(148, 163, 184, 0.14);
+  }
+
+  .btn-cancel {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(148, 163, 184, 0.22);
+    color: #e2e8f0;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+  }
+}

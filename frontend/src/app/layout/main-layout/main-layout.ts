@@ -1,4 +1,4 @@
-import { Component, PLATFORM_ID, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, PLATFORM_ID, inject, signal } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -13,10 +13,12 @@ import { AuthService } from '../../services/auth.service';
 export class MainLayout {
   auth = inject(AuthService);
   private platformId = inject(PLATFORM_ID);
+  private elementRef = inject(ElementRef);
 
   user = signal(this.auth.getUser());
   isDark = signal(false);
   isSidebarCollapsed = signal(false);
+  isUserMenuOpen = signal(false);
 
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
@@ -30,6 +32,24 @@ export class MainLayout {
       const dark = savedTheme === 'dark';
       this.isDark.set(dark);
       document.body.classList.toggle('dark-mode', dark);
+    }
+  }
+
+  toggleUserMenu(): void {
+    this.isUserMenuOpen.update((v) => !v);
+  }
+
+  closeUserMenu(): void {
+    this.isUserMenuOpen.set(false);
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const clickedInside = this.elementRef.nativeElement
+      .querySelector('.user-menu-wrapper')
+      ?.contains(event.target);
+    if (!clickedInside) {
+      this.isUserMenuOpen.set(false);
     }
   }
 
@@ -57,6 +77,7 @@ export class MainLayout {
   }
 
   logout(): void {
+    this.isUserMenuOpen.set(false);
     this.auth.logout();
   }
 }

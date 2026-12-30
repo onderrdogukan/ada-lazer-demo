@@ -91,6 +91,17 @@
                   <line x1="12" y1="8" x2="12.01" y2="8"></line>
                 </svg>
               </button>
+              @if (c.users?.length) {
+              <button type="button" class="btn-info-icon reset" title="Şifre Sıfırla" aria-label="Şifre Sıfırla"
+                [disabled]="resettingPassword()" (click)="resetUserPassword(c)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <rect x="8.5" y="11" width="7" height="5" rx="1"></rect>
+                  <path d="M10 11V9.5a2 2 0 1 1 4 0V11"></path>
+                </svg>
+              </button>
+              }
               <button type="button" class="btn-icon-action edit" title="Düzenle" (click)="openEditModal(c)">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round">
@@ -135,10 +146,6 @@
 
     <form (ngSubmit)="saveCompany()">
       <div class="modal-body">
-        @if (modalError()) {
-        <div class="alert error">{{ modalError() }}</div>
-        }
-
         <!-- BÖLÜM 1 -->
         <div class="section-box">
           <div class="section-title">
@@ -228,6 +235,18 @@
         </div>
       </div>
 
+      @if (modalError()) {
+      <div class="modal-error-bar" role="alert">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>{{ modalError() }}</span>
+      </div>
+      }
+
       <div class="modal-footer">
         <button type="button" class="btn-secondary" (click)="closeModal()">İptal</button>
         <button type="submit" class="btn-primary-dark" [disabled]="saving()">
@@ -269,7 +288,8 @@
 
         <div class="info-item full">
           <span class="info-label">Adres</span>
-          <span class="info-value">{{ formatFullAddress(info) !== '-' ? formatFullAddress(info) : 'Adres belirtilmedi' }}</span>
+          <span class="info-value">{{ formatFullAddress(info) !== '-' ? formatFullAddress(info) : 'Adres belirtilmedi'
+            }}</span>
         </div>
 
         <div class="info-item">
@@ -289,6 +309,42 @@
     <div class="modal-footer">
       <button type="button" class="btn-secondary" (click)="closeInfoModal()">Kapat</button>
       <button type="button" class="btn-primary-dark" (click)="editFromInfoModal(info)">Düzenle</button>
+    </div>
+  </div>
+</div>
+}
+
+<!-- TEK SEFERLİK GEÇİCİ ŞİFRE MODALI -->
+@if (tempPasswordModal(); as tp) {
+<div class="modal-backdrop" (click)="closeTempPasswordModal()">
+  <div class="modal-card modal-info" (click)="$event.stopPropagation()">
+    <div class="modal-header dark">
+      <h3>Geçici Şifre Oluşturuldu</h3>
+      <button class="close-btn light" type="button" (click)="closeTempPasswordModal()">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="alert success" style="margin-bottom: 1rem;">
+        <strong>{{ tp.companyName }}</strong> ({{ tp.username }}) hesabının şifresi sıfırlandı ve açık oturumları
+        kapatıldı.
+      </div>
+
+      <p style="font-size: 0.88rem; color: #64748b; margin-bottom: 0.75rem;">
+        Bu geçici şifre güvenlik nedeniyle <strong>yalnızca bir kez</strong> gösterilir. Kullanıcı ilk girişinde kendi
+        şifresini belirlemek zorunda kalacaktır.
+      </p>
+
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <input type="text" [value]="tp.tempPassword" readonly
+          style="flex: 1; font-family: monospace; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.05em; padding: 0.65rem 0.85rem; border-radius: 8px; border: 1px solid #cbd5e1;" />
+        <button type="button" class="btn-primary-dark" (click)="copyTempPassword(tp.tempPassword)">
+          {{ copiedTempPassword() ? 'Kopyalandı ✓' : 'Kopyala' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-primary-dark" (click)="closeTempPasswordModal()">Tamam</button>
     </div>
   </div>
 </div>

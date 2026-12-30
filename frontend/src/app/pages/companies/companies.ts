@@ -1,5 +1,5 @@
-import { Component, OnInit, inject, signal, computed, HostListener } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, signal, computed, HostListener, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -17,6 +17,8 @@ export class Companies implements OnInit {
   private confirmService = inject(ConfirmService);
   private readonly apiUrl = 'http://localhost:5078/api';
   private readonly geoApiUrl = '/turkiye-api';
+  private platformId = inject(PLATFORM_ID);
+
 
   companies = signal<any[]>([]);
   loading = signal(false);
@@ -27,6 +29,11 @@ export class Companies implements OnInit {
   error = signal('');
   modalError = signal('');
   selectedCompanyInfo = signal<any | null>(null);
+
+  // Admin Şifre Sıfırlama
+  resettingPassword = signal(false);
+  tempPasswordModal = signal<{ username: string; companyName: string; tempPassword: string } | null>(null);
+  copiedTempPassword = signal(false);
 
   searchQuery = signal('');
 
@@ -71,8 +78,10 @@ export class Companies implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadCompanies();
-    this.loadProvinces();
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadCompanies();
+      this.loadProvinces();
+    }
   }
 
   // ===== TELEFON FORMATLAMA (+90 555 555 55 55) =====
@@ -221,7 +230,6 @@ export class Companies implements OnInit {
     this.modalError.set('');
     this.isModalOpen.set(true);
 
-    // Kayıtlı İl / İlçe / Mahalle varsa dropdown'ları doldurup seçili getir
     if (c.city) {
       const province = this.provinces().find(p => p.name === c.city);
       if (province) {
@@ -260,11 +268,67 @@ export class Companies implements OnInit {
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
+    if (this.tempPasswordModal()) {
+      this.closeTempPasswordModal();
+      return;
+    }
     if (this.selectedCompanyInfo()) {
       this.closeInfoModal();
       return;
     }
     if (this.isModalOpen()) this.closeModal();
+  }
+
+  // ===== ADMIN ŞİFRE SIFIRLAMA =====
+  async resetUserPassword(c: any): Promise<void> {
+    const user = c?.users?.[0];
+    if (!user?.id) {
+      this.error.set('Bu firmaya bağlı bir kullanıcı hesabı bulunamadı.');
+      return;
+    }
+
+    const ok = await this.confirmService.confirm({
+      title: 'Şifre Sıfırla',
+      message: `${c.name} (${user.username}) hesabının şifresi sıfırlanacak ve açık oturumları sonlandırılacak. Devam edilsin mi?`,
+      confirmText: 'Evet, Sıfırla',
+      cancelText: 'İptal',
+      danger: true
+    });
+    if (!ok) return;
+
+    this.resettingPassword.set(true);
+    this.error.set('');
+    this.message.set('');
+
+    this.http.post<any>(`${this.apiUrl}/auth/admin/users/${user.id}/reset-password`, {}).subscribe({
+      next: (res) => {
+        this.resettingPassword.set(false);
+        this.copiedTempPassword.set(false);
+        this.closeInfoModal();
+        this.tempPasswordModal.set({
+          companyName: c.name,
+          username: user.username,
+          tempPassword: res.temporaryPassword || res.tempPassword || ''
+        });
+      },
+      error: (err) => {
+        this.resettingPassword.set(false);
+        this.error.set(err.error?.message || 'Şifre sıfırlanırken bir hata oluştu.');
+      }
+    });
+  }
+
+  copyTempPassword(pwd: string): void {
+    if (!pwd) return;
+    navigator.clipboard.writeText(pwd).then(() => {
+      this.copiedTempPassword.set(true);
+      setTimeout(() => this.copiedTempPassword.set(false), 2000);
+    });
+  }
+
+  closeTempPasswordModal(): void {
+    this.tempPasswordModal.set(null);
+    this.copiedTempPassword.set(false);
   }
 
   saveCompany(): void {

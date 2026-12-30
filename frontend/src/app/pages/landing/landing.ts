@@ -16,6 +16,7 @@ export class Landing {
 
     isLoggedIn = signal(false);
     isDark = signal(true);
+    mobileMenuOpen = signal(false);
 
     constructor() {
         if (isPlatformBrowser(this.platformId)) {

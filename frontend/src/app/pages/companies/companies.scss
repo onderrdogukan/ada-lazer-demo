@@ -914,3 +914,22 @@ table {
     transform: translateY(0) scale(1);
   }
 }
+
+.btn-info-icon.reset {
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &:hover:not(:disabled) {
+    background: #fffbeb;
+    color: #d97706;
+    border-color: #fde68a;
+  }
+}
+
+:host-context(body.dark-mode) .btn-info-icon.reset:hover:not(:disabled) {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.4);
+}

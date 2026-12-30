@@ -186,10 +186,6 @@
 
         <form (ngSubmit)="saveTransaction()">
             <div class="modal-body">
-                @if (modalError()) {
-                <div class="alert error">{{ modalError() }}</div>
-                }
-
                 <div class="field" style="margin-bottom: 1rem;">
                     <label>Firma *</label>
                     <ng-select [items]="companies()" bindLabel="name" bindValue="id" placeholder="Firma seçiniz"
@@ -232,6 +228,18 @@
                         placeholder="Örn: ALM-S-00006 peşin ödeme" />
                 </div>
             </div>
+
+            @if (modalError()) {
+            <div class="modal-error-bar" role="alert">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <span>{{ modalError() }}</span>
+            </div>
+            }
 
             <div class="modal-footer">
                 <button type="button" class="btn-secondary" (click)="closeModal()">İptal</button>

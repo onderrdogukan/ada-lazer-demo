@@ -1,5 +1,5 @@
-import { Component, OnInit, inject, signal, computed, HostListener } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, signal, computed, HostListener, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -30,20 +30,24 @@ export class Dashboard implements OnInit {
   ledger = signal<{ totalDebit: number; totalCredit: number; balance: number } | null>(null);
 
   private readonly apiUrl = 'http://localhost:5078/api';
+  private platformId = inject(PLATFORM_ID);
+
 
   getStatusLabel = getOrderStatusLabel;
   getStatusClass = getOrderStatusClass;
 
   ngOnInit(): void {
-    this.http.get<any[]>(`${this.apiUrl}/orders`).subscribe({
-      next: (data) => this.orders.set(data ?? []),
-      error: (err) => console.error('Siparişler alınamadı', err)
-    });
+    if (isPlatformBrowser(this.platformId)) {
+      this.http.get<any[]>(`${this.apiUrl}/orders`).subscribe({
+        next: (data) => this.orders.set(data ?? []),
+        error: (err) => console.error('Siparişler alınamadı', err)
+      });
 
-    this.http.get<any>(`${this.apiUrl}/ledger`).subscribe({
-      next: (data) => this.ledger.set(data),
-      error: (err) => console.error('Cari özet alınamadı', err)
-    });
+      this.http.get<any>(`${this.apiUrl}/ledger`).subscribe({
+        next: (data) => this.ledger.set(data),
+        error: (err) => console.error('Cari özet alınamadı', err)
+      });
+    }
   }
 
   openOrderInfo(order: any): void {

@@ -32,6 +32,9 @@ public class User
     public string PasswordHash { get; set; } = string.Empty;
     public UserRole Role { get; set; }
     public bool IsActive { get; set; } = true;
+    public bool MustChangePassword { get; set; } = false;
+    public DateTime? PasswordChangedAt { get; set; }
+    public int TokenVersion { get; set; } = 0;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
@@ -194,3 +197,18 @@ public class AppFile
     public int UploadedByUserId { get; set; }
     public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
 }
+
+public sealed record ChangePasswordRequest(
+    string CurrentPassword,
+    string NewPassword
+);
+
+public sealed record AdminResetPasswordRequest(
+    string? TemporaryPassword // null gelirse sistem üretir
+);
+
+public sealed record AdminResetPasswordResponse(
+    int UserId,
+    string TemporaryPassword,
+    bool MustChangePassword
+);

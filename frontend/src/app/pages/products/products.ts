@@ -1,5 +1,5 @@
-import { Component, OnInit, inject, signal, computed, HostListener } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, signal, computed, HostListener, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -23,6 +23,7 @@ export class Products implements OnInit {
   private confirmService = inject(ConfirmService);
   auth = inject(AuthService);
   private readonly apiUrl = 'http://localhost:5078/api';
+  private platformId = inject(PLATFORM_ID);
 
   user = signal(this.auth.getUser());
   isAdmin = computed(() => this.user()?.role === 'Admin');
@@ -85,10 +86,12 @@ export class Products implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadProducts();
-    if (this.isAdmin()) {
-      this.loadCompanies();
-      this.loadParts();
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadProducts();
+      if (this.isAdmin()) {
+        this.loadCompanies();
+        this.loadParts();
+      }
     }
   }
 
@@ -233,9 +236,9 @@ export class Products implements OnInit {
     const req$ = id
       ? this.http.put<any>(`${this.apiUrl}/products/${id}`, payload)
       : this.http.post<any>(`${this.apiUrl}/products`, {
-          companyId: this.form.companyId,
-          ...payload
-        });
+        companyId: this.form.companyId,
+        ...payload
+      });
 
     req$.subscribe({
       next: () => {

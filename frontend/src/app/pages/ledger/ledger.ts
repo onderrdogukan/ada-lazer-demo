@@ -90,9 +90,11 @@ export class Ledger implements OnInit {
   balance = computed(() => this.totalDebit() - this.totalCredit());
 
   ngOnInit(): void {
-    this.loadTransactions();
-    if (this.isAdmin()) {
-      this.loadCompanies();
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadTransactions();
+      if (this.isAdmin()) {
+        this.loadCompanies();
+      }
     }
   }
 

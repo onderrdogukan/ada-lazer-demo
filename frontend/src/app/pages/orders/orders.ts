@@ -1,5 +1,5 @@
-import { Component, OnInit, OnDestroy, inject, signal, computed, HostListener } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, OnDestroy, inject, signal, computed, HostListener, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
@@ -25,6 +25,8 @@ export class Orders implements OnInit, OnDestroy {
   private confirmService = inject(ConfirmService);
   auth = inject(AuthService);
   private readonly apiUrl = 'http://localhost:5078/api';
+  private platformId = inject(PLATFORM_ID);
+
 
   user = signal(this.auth.getUser());
   isAdmin = computed(() => this.user()?.role === 'Admin');
@@ -105,14 +107,16 @@ export class Orders implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
-    this.loadOrders();
-    this.loadProducts();
-    if (this.isAdmin()) {
-      this.loadCompanies();
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadOrders();
+      this.loadProducts();
+      if (this.isAdmin()) {
+        this.loadCompanies();
+      }
+      this.progressTimer = setInterval(() => {
+        this.now.set(Date.now());
+      }, 15000); // her 15 saniyede bir canlı güncelle
     }
-    this.progressTimer = setInterval(() => {
-      this.now.set(Date.now());
-    }, 15000); // her 15 saniyede bir canlı güncelle
   }
 
   ngOnDestroy(): void {

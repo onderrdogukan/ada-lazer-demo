@@ -1,5 +1,5 @@
-import { Component, OnInit, inject, signal, computed, HostListener } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, signal, computed, HostListener, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -20,6 +20,8 @@ export class Profiles implements OnInit {
   private confirmService = inject(ConfirmService);
   private auth = inject(AuthService);
   private readonly apiUrl = 'http://localhost:5078/api';
+  private platformId = inject(PLATFORM_ID);
+
 
   user = signal(this.auth.getUser());
   profiles = signal<any[]>([]);
@@ -82,11 +84,14 @@ export class Profiles implements OnInit {
   });
 
   ngOnInit(): void {
-    this.loadProfiles();
-    if (this.user()?.role === 'Admin') {
-      this.loadCompanies();
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadProfiles();
+      if (this.user()?.role === 'Admin') {
+        this.loadCompanies();
+      }
     }
   }
+
 
   get previewText(): string {
     const mat = this.form.material && this.form.material !== 'Belirtilmedi'
@@ -182,9 +187,9 @@ export class Profiles implements OnInit {
   }
 
   getSelectedCompanyName(): string {
-  const c = this.companies().find(x => Number(x.id) === Number(this.form.companyId));
-  return c?.name ?? 'Firma';
-}
+    const c = this.companies().find(x => Number(x.id) === Number(this.form.companyId));
+    return c?.name ?? 'Firma';
+  }
 
   @HostListener('document:keydown.escape')
   onEscape(): void {

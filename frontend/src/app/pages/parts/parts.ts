@@ -1,5 +1,5 @@
-import { Component, OnInit, inject, signal, computed, HostListener } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, signal, computed, HostListener, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -18,6 +18,8 @@ export class Parts implements OnInit {
   private confirmService = inject(ConfirmService);
   private auth = inject(AuthService);
   private readonly apiUrl = 'http://localhost:5078/api';
+  private platformId = inject(PLATFORM_ID);
+
 
   user = signal(this.auth.getUser());
   parts = signal<any[]>([]);
@@ -79,10 +81,12 @@ export class Parts implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadParts();
-    this.loadProfiles();
-    if (this.user()?.role === 'Admin') {
-      this.loadCompanies();
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadParts();
+      this.loadProfiles();
+      if (this.user()?.role === 'Admin') {
+        this.loadCompanies();
+      }
     }
   }
 
@@ -209,6 +213,10 @@ export class Parts implements OnInit {
     }
     if (!this.form.name.trim()) {
       this.modalError.set('Parça adı boş olamaz.');
+      return;
+    }
+    if (!this.form.unitPrice || this.form.unitPrice <= 0) {
+      this.modalError.set("Birim fiyat 0'dan büyük olmalıdır.");
       return;
     }
 

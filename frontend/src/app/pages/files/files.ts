@@ -1,5 +1,5 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, computed, inject, signal, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -35,6 +35,8 @@ export class Files implements OnInit {
   private auth = inject(AuthService);
   private apiUrl = 'http://localhost:5078/api';
   private confirmService = inject(ConfirmService);
+  private platformId = inject(PLATFORM_ID);
+
 
   user = signal(this.auth.getUser());
   isAdmin = computed(() => this.user()?.role === 'Admin');
@@ -89,9 +91,11 @@ export class Files implements OnInit {
   });
 
   ngOnInit(): void {
-    this.loadFiles();
-    if (this.isAdmin()) {
-      this.loadCompanies();
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadFiles();
+      if (this.isAdmin()) {
+        this.loadCompanies();
+      }
     }
   }
 

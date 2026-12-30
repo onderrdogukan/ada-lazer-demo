@@ -1,13 +1,11 @@
-import { Component, OnInit, inject, signal, computed, HostListener } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, signal, computed, HostListener, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AuthService } from '../../services/auth.service';
 import { ConfirmService } from '../../services/confirm.service';
-import { isPlatformBrowser } from '@angular/common';
-import { PLATFORM_ID } from '@angular/core';
 
 @Component({
   selector: 'app-shipments',
@@ -79,10 +77,12 @@ export class Shipments implements OnInit {
   });
 
   ngOnInit(): void {
-    this.loadShipments();
-    if (this.isAdmin()) {
-      this.loadCompanies();
-      this.loadOrders();
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadShipments();
+      if (this.isAdmin()) {
+        this.loadCompanies();
+        this.loadOrders();
+      }
     }
   }
 

@@ -235,3 +235,32 @@ html {
     grid-template-columns: 1fr;
   }
 }
+
+html.dark-mode,
+body.dark-mode {
+  background-color: #0b1727;
+  color-scheme: dark;
+}
+
+/* ===== MODAL HATA ÇUBUĞU (TÜM EKRANLAR) ===== */
+.modal-error-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 1.25rem 0.25rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.35;
+  flex-shrink: 0; // Kaydırma alanında ezilmemesi için şart
+}
+
+body.dark-mode .modal-error-bar {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+}

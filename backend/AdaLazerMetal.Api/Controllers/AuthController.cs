@@ -1,7 +1,10 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
+using AdaLazerMetal.Core;
 using AdaLazerMetal.Data;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -37,7 +40,8 @@ public class AuthController : ControllerBase
         {
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new(ClaimTypes.Name, user.Username),
-            new(ClaimTypes.Role, user.Role.ToString())
+            new(ClaimTypes.Role, user.Role.ToString()),
+            new("ver", user.TokenVersion.ToString())
         };
 
         if (user.CompanyId.HasValue)
@@ -64,8 +68,77 @@ public class AuthController : ControllerBase
                 user.Username,
                 Role = user.Role.ToString(),
                 user.CompanyId,
-                CompanyName = user.Company?.Name
+                CompanyName = user.Company?.Name,
+                user.MustChangePassword
             }
         });
+    }
+
+    [Authorize]
+    [HttpPost("change-password")]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.NewPassword) || request.NewPassword.Length < 8)
+            return BadRequest(new { message = "Yeni þifre en az 8 karakter olmalýdýr." });
+
+        if (request.CurrentPassword == request.NewPassword)
+            return BadRequest(new { message = "Yeni þifre mevcut þifreyle ayný olamaz." });
+
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!int.TryParse(userIdClaim, out var userId))
+            return Unauthorized();
+
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId && u.IsActive);
+        if (user == null)
+            return Unauthorized();
+
+        if (user.PasswordHash != DbSeeder.HashPassword(request.CurrentPassword))
+            return BadRequest(new { message = "Mevcut þifre hatalý." });
+
+        user.PasswordHash = DbSeeder.HashPassword(request.NewPassword);
+        user.MustChangePassword = false;
+        user.PasswordChangedAt = DateTime.UtcNow;
+        user.TokenVersion++;
+
+        await _db.SaveChangesAsync();
+
+        return Ok(new { message = "Þifre baþarýyla güncellendi. Lütfen tekrar giriþ yapýn." });
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost("admin/users/{id:int}/reset-password")]
+    public async Task<ActionResult<AdminResetPasswordResponse>> ResetUserPassword(
+        int id,
+        [FromBody] AdminResetPasswordRequest? request)
+    {
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == id);
+        if (user == null)
+            return NotFound(new { message = "Kullanýcý bulunamadý." });
+
+        var tempPassword = string.IsNullOrWhiteSpace(request?.TemporaryPassword)
+            ? GenerateTemporaryPassword()
+            : request.TemporaryPassword.Trim();
+
+        if (tempPassword.Length < 8)
+            return BadRequest(new { message = "Geçici þifre en az 8 karakter olmalýdýr." });
+
+        user.PasswordHash = DbSeeder.HashPassword(tempPassword);
+        user.MustChangePassword = true;
+        user.PasswordChangedAt = DateTime.UtcNow;
+        user.TokenVersion++;
+
+        await _db.SaveChangesAsync();
+
+        return Ok(new AdminResetPasswordResponse(user.Id, tempPassword, user.MustChangePassword));
+    }
+
+    private static string GenerateTemporaryPassword(int length = 12)
+    {
+        const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$";
+        var bytes = RandomNumberGenerator.GetBytes(length);
+        var result = new char[length];
+        for (int i = 0; i < length; i++)
+            result[i] = chars[bytes[i] % chars.Length];
+        return new string(result);
     }
 }

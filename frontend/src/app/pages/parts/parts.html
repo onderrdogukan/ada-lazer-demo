@@ -3,8 +3,8 @@
         <h2>Parçalarım</h2>
         <p class="subtitle">
             {{ user()?.role === 'Admin'
-                ? 'Firmalara özel kesim parçalarını, bağlı profilleri ve birim fiyatlarını yönetin.'
-                : 'Kayıtlı kesim parçalarınızı, bağlı profilleri ve birim fiyatlarınızı takip edin.' }}
+            ? 'Firmalara özel kesim parçalarını, bağlı profilleri ve birim fiyatlarını yönetin.'
+            : 'Kayıtlı kesim parçalarınızı, bağlı profilleri ve birim fiyatlarınızı takip edin.' }}
         </p>
     </div>
     <div class="header-actions">
@@ -144,10 +144,6 @@
 
         <form (ngSubmit)="savePart()">
             <div class="modal-body">
-                @if (modalError()) {
-                <div class="alert error">{{ modalError() }}</div>
-                }
-
                 @if (user()?.role === 'Admin') {
                 <div class="field" style="margin-bottom: 0.75rem;">
                     <label>Firma @if (!editingId()) { * }</label>
@@ -222,8 +218,9 @@
                         </div>
 
                         <div class="field">
-                            <label>Birim Fiyat (₺)</label>
-                            <input type="number" step="0.01" [(ngModel)]="form.unitPrice" name="unitPrice" />
+                            <label>Birim Fiyat (₺)*</label>
+                            <input type="number" step="0.01" min="0.01" [(ngModel)]="form.unitPrice" name="unitPrice"
+                                placeholder="Örn: 25.00" />
                         </div>
                     </div>
 
@@ -238,6 +235,18 @@
                     <strong>{{ previewText }}</strong>
                 </div>
             </div>
+
+            @if (modalError()) {
+            <div class="modal-error-bar" role="alert">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <span>{{ modalError() }}</span>
+            </div>
+            }
 
             <div class="modal-footer">
                 <button type="button" class="btn-secondary" (click)="closeModal()">İptal</button>
@@ -273,7 +282,8 @@
 
                 <div class="info-item">
                     <span class="info-label">Bağlı Firma</span>
-                    <span class="info-value">{{ info.companyName || getCompanyName(info.companyId) || user()?.username || '-' }}</span>
+                    <span class="info-value">{{ info.companyName || getCompanyName(info.companyId) || user()?.username
+                        || '-' }}</span>
                 </div>
 
                 <div class="info-item full">
