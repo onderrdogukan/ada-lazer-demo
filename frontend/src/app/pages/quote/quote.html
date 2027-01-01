@@ -1,0 +1,129 @@
+<div class="page-header">
+  <div>
+    <h1>DXF Teklif Hesaplama</h1>
+    <p>Çizim (.dxf) dosyanızı yükleyin, malzeme ve adedi seçerek anında tahmini kesim fiyatını görün.</p>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert error">{{ error() }}</div>
+}
+
+<div class="card">
+  <div class="grid-form">
+    <div class="field file-field">
+      <label>DXF Dosyası (.dxf)</label>
+      <input type="file" accept=".dxf" (change)="onFileSelected($event)" />
+      @if (selectedFile()) {
+        <small class="muted">Seçilen: {{ selectedFile()!.name }}</small>
+      }
+    </div>
+
+    <div class="field">
+      <label>Malzeme & Kalınlık</label>
+      <select
+        [ngModel]="materialPriceRuleId()"
+        (ngModelChange)="materialPriceRuleId.set($event ? +$event : null)"
+        [disabled]="loadingRules()"
+      >
+        @if (rules().length === 0) {
+          <option [ngValue]="null">Aktif malzeme kuralı bulunamadı</option>
+        }
+        @for (r of rules(); track r.id) {
+          <option [ngValue]="r.id">{{ r.materialName }} — {{ r.thicknessMm }} mm</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Adet</label>
+      <input
+        type="number"
+        min="1"
+        [ngModel]="quantity()"
+        (ngModelChange)="quantity.set(+$event)"
+      />
+    </div>
+
+    <div class="field checkbox-field">
+      <label>
+        <input
+          type="checkbox"
+          [ngModel]="isFason()"
+          (ngModelChange)="isFason.set($event)"
+        />
+        Fason (Malzeme müşteriden — malzeme bedeli 0 ₺)
+      </label>
+    </div>
+
+    <div class="actions">
+      <button
+        type="button"
+        class="btn primary"
+        (click)="calculate()"
+        [disabled]="calculating() || !selectedFile() || !materialPriceRuleId()"
+      >
+        {{ calculating() ? 'Hesaplanıyor...' : 'Tahmini Fiyat Hesapla' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+@if (result(); as res) {
+  <div class="card result-card">
+    <div class="result-header">
+      <h3>Hesaplama Sonucu — {{ res.fileName }}</h3>
+      <span class="badge">{{ res.isFason ? 'Fason' : 'Malzeme Dahil' }}</span>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat">
+        <span class="label">Dış Ölçü</span>
+        <strong>{{ res.widthMm }} × {{ res.heightMm }} mm</strong>
+      </div>
+      <div class="stat">
+        <span class="label">Kesim Metrajı</span>
+        <strong>{{ res.cutLengthMeters }} m</strong>
+      </div>
+      <div class="stat">
+        <span class="label">Patlatma (Delik)</span>
+        <strong>{{ res.piercingCount }} adet</strong>
+      </div>
+      <div class="stat">
+        <span class="label">Tahmini Ağırlık</span>
+        <strong>{{ res.estimatedWeightKg }} kg</strong>
+      </div>
+    </div>
+
+    <div class="breakdown">
+      <div class="row">
+        <span>Malzeme Bedeli (1 adet)</span>
+        <span>{{ res.materialCostPerUnit | number:'1.2-2' }} ₺</span>
+      </div>
+      <div class="row">
+        <span>Kesim Bedeli (1 adet)</span>
+        <span>{{ res.cuttingCostPerUnit | number:'1.2-2' }} ₺</span>
+      </div>
+      <div class="row">
+        <span>Patlatma Bedeli (1 adet)</span>
+        <span>{{ res.piercingCostPerUnit | number:'1.2-2' }} ₺</span>
+      </div>
+      <div class="row">
+        <span>Birim Fiyat</span>
+        <strong>{{ res.unitPrice | number:'1.2-2' }} ₺</strong>
+      </div>
+      <div class="row">
+        <span>Min. Kurulum Ücreti</span>
+        <span>{{ res.minSetupFee | number:'1.2-2' }} ₺</span>
+      </div>
+      <div class="row total">
+        <span>Toplam Tahmini Tutar ({{ res.quantity }} adet)</span>
+        <strong>{{ res.totalEstimatedPrice | number:'1.2-2' }} ₺</strong>
+      </div>
+    </div>
+
+    <p class="note">
+      * Bu tutar DXF geometrisine dayalı <strong>tahmini</strong> bir fiyattır; kesin fiyat admin onayı sonrası netleşir.
+    </p>
+  </div>
+}

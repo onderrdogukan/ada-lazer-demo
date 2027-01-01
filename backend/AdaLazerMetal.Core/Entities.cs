@@ -198,6 +198,21 @@ public class AppFile
     public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
 }
 
+public class MaterialPriceRule
+{
+    public int Id { get; set; }
+    public string MaterialName { get; set; } = string.Empty; // Örn: DKP, Paslanmaz, Alüminyum
+    public decimal ThicknessMm { get; set; }                 // Örn: 1.5, 2, 3, 5
+    public decimal Density { get; set; } = 7.85m;            // g/cm³ (Çelik/DKP: 7.85, Paslanmaz: 7.93, Alüminyum: 2.70)
+    public decimal MaterialPricePerKg { get; set; }          // ₺/kg (Malzeme bizdense kullanılır)
+    public decimal CuttingPricePerMeter { get; set; }        // ₺/m (Kesim metrajı ücreti)
+    public decimal PiercingPrice { get; set; }               // ₺/adet (Delik/patlatma ücreti)
+    public decimal ScrapFactorPercent { get; set; } = 20m;   // % Fire oranı (örn: 20 => %20)
+    public decimal MinSetupFee { get; set; } = 0m;           // Minimum kurulum/işlem ücreti
+    public bool IsActive { get; set; } = true;
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+}
+
 public sealed record ChangePasswordRequest(
     string CurrentPassword,
     string NewPassword

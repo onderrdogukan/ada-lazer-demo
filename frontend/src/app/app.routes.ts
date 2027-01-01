@@ -12,6 +12,8 @@ import { Orders } from './pages/orders/orders';
 import { Shipments } from './pages/shipments/shipments';
 import { Ledger } from './pages/ledger/ledger';
 import { Files } from './pages/files/files';
+import { MaterialPriceRules } from './pages/material-price-rules/material-price-rules';
+import { Quote } from './pages/quote/quote';
 import { authGuard } from './guards/auth.guard';
 import { forcePasswordChangeGuard } from './core/force-password-change-guard';
 
@@ -32,7 +34,9 @@ export const routes: Routes = [
       { path: 'orders', component: Orders },
       { path: 'shipments', component: Shipments },
       { path: 'ledger', component: Ledger },
-      { path: 'files', component: Files }
+      { path: 'files', component: Files },
+      { path: 'material-price-rules', component: MaterialPriceRules },
+      { path: 'quote', component: Quote }
     ]
   },
   { path: '**', redirectTo: '' }

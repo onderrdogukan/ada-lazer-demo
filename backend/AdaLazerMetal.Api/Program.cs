@@ -71,7 +71,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(); builder.Services.AddScoped<AdaLazerMetal.Api.Services.DxfAnalyzerService>();
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {

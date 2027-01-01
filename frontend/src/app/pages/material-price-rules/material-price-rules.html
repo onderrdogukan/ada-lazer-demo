@@ -1,0 +1,127 @@
+<div class="page-header">
+  <div>
+    <h1>Fiyat Parametreleri</h1>
+    <p>DXF otomatik teklif hesaplamasında kullanılacak malzeme, kalınlık, fire ve kesim ücretlerini yönetin.</p>
+  </div>
+</div>
+
+@if (message()) {
+  <div class="alert success">{{ message() }}</div>
+}
+@if (error()) {
+  <div class="alert error">{{ error() }}</div>
+}
+
+<div class="card form-card">
+  <h3>{{ editingId() ? 'Kuralı Güncelle' : 'Yeni Fiyat Kuralı Ekle' }}</h3>
+
+  <form (ngSubmit)="save()" class="grid-form">
+    <div class="field">
+      <label>Malzeme Adı</label>
+      <input type="text" [(ngModel)]="form.materialName" name="materialName" placeholder="Örn: DKP, Paslanmaz, Alüminyum" required />
+    </div>
+
+    <div class="field">
+      <label>Kalınlık (mm)</label>
+      <input type="number" step="0.1" min="0.1" [(ngModel)]="form.thicknessMm" name="thicknessMm" required />
+    </div>
+
+    <div class="field">
+      <label>Yoğunluk (g/cm³)</label>
+      <input type="number" step="0.01" min="0.1" [(ngModel)]="form.density" name="density" required />
+    </div>
+
+    <div class="field">
+      <label>Malzeme Kg Fiyatı (₺/kg)</label>
+      <input type="number" step="0.01" min="0" [(ngModel)]="form.materialPricePerKg" name="materialPricePerKg" />
+    </div>
+
+    <div class="field">
+      <label>Kesim Ücreti (₺/m)</label>
+      <input type="number" step="0.01" min="0" [(ngModel)]="form.cuttingPricePerMeter" name="cuttingPricePerMeter" />
+    </div>
+
+    <div class="field">
+      <label>Patlatma Ücreti (₺/adet)</label>
+      <input type="number" step="0.01" min="0" [(ngModel)]="form.piercingPrice" name="piercingPrice" />
+    </div>
+
+    <div class="field">
+      <label>Fire Oranı (%)</label>
+      <input type="number" step="1" min="0" [(ngModel)]="form.scrapFactorPercent" name="scrapFactorPercent" />
+    </div>
+
+    <div class="field">
+      <label>Min. Kurulum Ücreti (₺)</label>
+      <input type="number" step="0.01" min="0" [(ngModel)]="form.minSetupFee" name="minSetupFee" />
+    </div>
+
+    <div class="field checkbox-field">
+      <label>
+        <input type="checkbox" [(ngModel)]="form.isActive" name="isActive" />
+        Aktif (Müşteri ekranında görünsün)
+      </label>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn primary" [disabled]="saving()">
+        {{ saving() ? 'Kaydediliyor...' : (editingId() ? 'Güncelle' : 'Kaydet') }}
+      </button>
+      @if (editingId()) {
+        <button type="button" class="btn secondary" (click)="resetForm()">Vazgeç</button>
+      }
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Kayıtlı Kurallar ({{ rules().length }})</h3>
+
+  @if (loading()) {
+    <p>Yükleniyor...</p>
+  } @else if (rules().length === 0) {
+    <p class="muted">Henüz fiyat kuralı eklenmemiş.</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Malzeme</th>
+            <th>Kalınlık</th>
+            <th>Yoğunluk</th>
+            <th>Kg Fiyatı</th>
+            <th>Kesim (₺/m)</th>
+            <th>Patlatma</th>
+            <th>Fire</th>
+            <th>Min. Ücret</th>
+            <th>Durum</th>
+            <th>İşlem</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rules(); track r.id) {
+            <tr>
+              <td><strong>{{ r.materialName }}</strong></td>
+              <td>{{ r.thicknessMm }} mm</td>
+              <td>{{ r.density }}</td>
+              <td>{{ r.materialPricePerKg | number:'1.2-2' }} ₺</td>
+              <td>{{ r.cuttingPricePerMeter | number:'1.2-2' }} ₺</td>
+              <td>{{ r.piercingPrice | number:'1.2-2' }} ₺</td>
+              <td>%{{ r.scrapFactorPercent }}</td>
+              <td>{{ r.minSetupFee | number:'1.2-2' }} ₺</td>
+              <td>
+                <span class="badge" [class.active]="r.isActive" [class.inactive]="!r.isActive">
+                  {{ r.isActive ? 'Aktif' : 'Pasif' }}
+                </span>
+              </td>
+              <td class="row-actions">
+                <button type="button" class="btn sm secondary" (click)="edit(r)">Düzenle</button>
+                <button type="button" class="btn sm danger" (click)="delete(r)">Sil</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
