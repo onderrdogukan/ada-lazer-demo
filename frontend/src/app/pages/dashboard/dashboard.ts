@@ -29,7 +29,7 @@ export class Dashboard implements OnInit {
   selectedOrderInfo = signal<any | null>(null);
   ledger = signal<{ totalDebit: number; totalCredit: number; balance: number } | null>(null);
 
-  private readonly apiUrl = 'http://localhost:5078/api';
+  private readonly apiUrl = 'https://adalazermetal.onrender.com/api';
   private platformId = inject(PLATFORM_ID);
 
 

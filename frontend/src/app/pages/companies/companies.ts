@@ -15,7 +15,7 @@ import { ConfirmService } from '../../services/confirm.service';
 export class Companies implements OnInit {
   private http = inject(HttpClient);
   private confirmService = inject(ConfirmService);
-  private readonly apiUrl = 'http://localhost:5078/api';
+  private readonly apiUrl = 'https://adalazermetal.onrender.com/api';
   private readonly geoApiUrl = '/turkiye-api';
   private platformId = inject(PLATFORM_ID);
 

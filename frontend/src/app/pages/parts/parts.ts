@@ -17,7 +17,7 @@ export class Parts implements OnInit {
   private http = inject(HttpClient);
   private confirmService = inject(ConfirmService);
   private auth = inject(AuthService);
-  private readonly apiUrl = 'http://localhost:5078/api';
+  private readonly apiUrl = 'https://adalazermetal.onrender.com/api';
   private platformId = inject(PLATFORM_ID);
 
 

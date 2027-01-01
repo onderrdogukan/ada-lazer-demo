@@ -18,7 +18,7 @@ export class Ledger implements OnInit {
   private confirmService = inject(ConfirmService);
   private platformId = inject(PLATFORM_ID);
   auth = inject(AuthService);
-  private readonly apiUrl = 'http://localhost:5078/api';
+  private readonly apiUrl = 'https://adalazermetal.onrender.com/api';
 
   user = signal(this.auth.getUser());
   isAdmin = computed(() => this.user()?.role === 'Admin');

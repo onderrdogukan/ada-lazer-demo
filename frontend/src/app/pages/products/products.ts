@@ -22,7 +22,7 @@ export class Products implements OnInit {
   private http = inject(HttpClient);
   private confirmService = inject(ConfirmService);
   auth = inject(AuthService);
-  private readonly apiUrl = 'http://localhost:5078/api';
+  private readonly apiUrl = 'https://adalazermetal.onrender.com/api';
   private platformId = inject(PLATFORM_ID);
 
   user = signal(this.auth.getUser());

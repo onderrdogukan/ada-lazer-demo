@@ -33,7 +33,7 @@ export interface CompanyOption {
 export class Files implements OnInit {
   private http = inject(HttpClient);
   private auth = inject(AuthService);
-  private apiUrl = 'http://localhost:5078/api';
+  private apiUrl = 'https://adalazermetal.onrender.com/api';
   private confirmService = inject(ConfirmService);
   private platformId = inject(PLATFORM_ID);
 

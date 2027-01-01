@@ -49,7 +49,7 @@ export class AuthService {
   private router = inject(Router);
   private platformId = inject(PLATFORM_ID);
 
-  private readonly apiUrl = 'http://localhost:5078/api';
+  private readonly apiUrl = 'https://adalazermetal.onrender.com/api';
   private readonly tokenKey = 'alm_token';
   private readonly userKey = 'alm_user';
 

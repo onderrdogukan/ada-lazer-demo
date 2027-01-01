@@ -18,7 +18,7 @@ export class Shipments implements OnInit {
   private http = inject(HttpClient);
   private confirmService = inject(ConfirmService);
   auth = inject(AuthService);
-  private readonly apiUrl = 'http://localhost:5078/api';
+  private readonly apiUrl = 'https://adalazermetal.onrender.com/api';
   private route = inject(ActivatedRoute);
   private platformId = inject(PLATFORM_ID);
 

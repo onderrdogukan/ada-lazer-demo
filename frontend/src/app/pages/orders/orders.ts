@@ -24,7 +24,7 @@ export class Orders implements OnInit, OnDestroy {
   private http = inject(HttpClient);
   private confirmService = inject(ConfirmService);
   auth = inject(AuthService);
-  private readonly apiUrl = 'http://localhost:5078/api';
+  private readonly apiUrl = 'https://adalazermetal.onrender.com/api';
   private platformId = inject(PLATFORM_ID);
 
 
