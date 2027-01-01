@@ -150,6 +150,7 @@
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--text-primary);
+  word-break: break-word;
 }
 
 /* PANEL & TOOLBAR */
@@ -191,15 +192,43 @@
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 
-  .company-filter {
-    min-width: 210px;
-  }
-
+  .company-filter,
+  .filter-select,
   .status-filter {
-    min-width: 170px;
+    width: 185px;
+    min-width: 185px;
+    flex-shrink: 0;
   }
+}
+
+:host ::ng-deep .toolbar-controls .ng-select {
+  width: 185px;
+  min-width: 185px;
+  flex-shrink: 0;
+}
+
+:host ::ng-deep .toolbar-controls .ng-select .ng-select-container {
+  min-height: 36px !important;
+  height: 36px !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 8px !important;
+  background-color: var(--bg-input) !important;
+  color: var(--text-primary) !important;
+  font-size: 0.85rem !important;
+  box-shadow: none !important;
+
+  .ng-value,
+  .ng-placeholder,
+  input {
+    color: var(--text-primary) !important;
+  }
+}
+
+:host ::ng-deep .toolbar-controls .ng-select.ng-select-focused .ng-select-container {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16) !important;
 }
 
 .search-box {
@@ -216,6 +245,8 @@
 
   input {
     width: 240px;
+    height: 36px;
+    box-sizing: border-box;
     padding: 0.48rem 0.75rem 0.48rem 2.1rem;
     border: 1px solid var(--border-color);
     border-radius: 8px;
@@ -301,15 +332,18 @@ table {
   display: flex;
   flex-direction: column;
   line-height: 1.25;
+  min-width: 0;
 
   .profile-name {
     color: var(--text-primary);
     font-weight: 600;
+    word-break: break-word;
   }
 
   .profile-code {
     font-size: 0.75rem;
     color: var(--text-muted);
+    word-break: break-all;
   }
 }
 
@@ -338,6 +372,7 @@ table {
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
+  white-space: nowrap;
 
   &.ok {
     background: #dcfce7;
@@ -374,6 +409,16 @@ table {
     background: var(--accent-soft);
     color: var(--accent);
     border-color: var(--accent-border);
+  }
+
+  &.download {
+    color: #2563eb;
+    background: #eff6ff;
+    border-color: #bfdbfe;
+
+    &:hover {
+      background: #dbeafe;
+    }
   }
 
   &.delete {
@@ -503,6 +548,7 @@ table {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.75rem;
   margin-bottom: 1rem;
   padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--border-color);
@@ -512,6 +558,7 @@ table {
     font-size: 1.15rem;
     font-weight: 700;
     color: var(--text-primary);
+    word-break: break-word;
   }
 }
 
@@ -575,15 +622,184 @@ table {
     }
   }
 
-  .btn-icon-action.delete {
-    color: #fca5a5;
-    background: rgba(239, 68, 68, 0.14);
-    border-color: rgba(239, 68, 68, 0.3);
+  .btn-icon-action {
+    &.download {
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.35);
 
-    &:hover {
-      background: rgba(239, 68, 68, 0.24);
-      color: #fecaca;
-      border-color: rgba(239, 68, 68, 0.45);
+      &:hover {
+        background: rgba(59, 130, 246, 0.28);
+      }
     }
+
+    &.delete {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.3);
+
+      &:hover {
+        background: rgba(239, 68, 68, 0.24);
+        color: #fecaca;
+        border-color: rgba(239, 68, 68, 0.45);
+      }
+    }
+  }
+}
+
+/* --- MOBİL UYUMLULUK --- */
+.mobile-card-list {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+
+    .header-actions {
+      width: 100%;
+      display: flex;
+      gap: 0.5rem;
+
+      .btn-icon-refresh {
+        flex-shrink: 0;
+      }
+
+      .btn-primary {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+  }
+
+  .table-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    padding: 0.85rem;
+
+    .toolbar-controls {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.6rem;
+    }
+
+    :host ::ng-deep .toolbar-controls .ng-select,
+    .company-filter,
+    .filter-select,
+    .status-filter,
+    .search-box {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .search-box input {
+      width: 100%;
+      box-sizing: border-box;
+    }
+  }
+
+  .table-responsive {
+    display: none;
+  }
+
+  .mobile-card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.85rem;
+  }
+
+  .mobile-card {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .mobile-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .mobile-card-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 0.55rem 0.65rem;
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+
+      .stat-label {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+
+      .stat-val {
+        font-size: 0.85rem;
+        color: var(--text-primary);
+        font-weight: 600;
+        word-break: break-word;
+      }
+
+      &.highlight .stat-val {
+        color: #2563eb;
+        font-weight: 700;
+      }
+    }
+  }
+
+  .mobile-card-footer {
+    display: flex;
+    gap: 0.5rem;
+
+    button {
+      flex: 1;
+      justify-content: center;
+      padding: 0.5rem;
+    }
+  }
+
+  .modal-backdrop {
+    padding: 0.5rem;
+    align-items: flex-end;
+  }
+
+  .modal-card {
+    max-width: 100%;
+    max-height: 92vh;
+    border-radius: 14px 14px 0 0;
+  }
+
+  .modal-body .info-grid {
+    grid-template-columns: 1fr !important;
+    gap: 0.75rem;
+  }
+
+  .field input,
+  :host ::ng-deep .ng-select .ng-select-container {
+    min-height: 42px;
+    font-size: 16px;
+  }
+
+  .modal-footer button {
+    flex: 1;
+    justify-content: center;
   }
 }

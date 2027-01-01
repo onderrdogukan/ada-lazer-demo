@@ -62,6 +62,7 @@
     @if (loading()) {
     <p class="muted">Yükleniyor...</p>
     } @else {
+    <!-- MASAÜSTÜ TABLO GÖRÜNÜMÜ -->
     <div class="table-responsive">
         <table>
             <thead>
@@ -138,6 +139,77 @@
                 }
             </tbody>
         </table>
+    </div>
+
+    <!-- MOBİL KART GÖRÜNÜMÜ -->
+    <div class="mobile-card-list">
+        @for (f of filteredFiles(); track f.id) {
+        <div class="mobile-card">
+            <div class="mobile-card-header">
+                <div class="profile-cell">
+                    <strong class="profile-name">{{ f.originalFileName }}</strong>
+                    <span class="profile-code">{{ f.contentType }}</span>
+                </div>
+                <span class="badge ok">{{ getCategoryLabel(f.category) }}</span>
+            </div>
+
+            <div class="mobile-card-stats">
+                <div class="stat-item">
+                    @if (isAdmin()) {
+                    <span class="stat-label">Firma</span>
+                    <span class="stat-val">{{ f.companyName || '-' }}</span>
+                    } @else {
+                    <span class="stat-label">Kategori</span>
+                    <span class="stat-val">{{ getCategoryLabel(f.category) }}</span>
+                    }
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Tarih</span>
+                    <span class="stat-val">{{ f.uploadedAt | date:'dd.MM.yyyy' }}</span>
+                </div>
+                <div class="stat-item highlight">
+                    <span class="stat-label">Boyut</span>
+                    <span class="stat-val">{{ formatBytes(f.sizeBytes) }}</span>
+                </div>
+            </div>
+
+            <div class="mobile-card-footer">
+                <button type="button" class="btn-icon-action" (click)="openInfoModal(f)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    <span>Detay</span>
+                </button>
+                <button type="button" class="btn-icon-action download" (click)="downloadFile(f)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>İndir</span>
+                </button>
+                @if (isAdmin() || canDelete(f)) {
+                <button type="button" class="btn-icon-action delete" (click)="deleteFile(f)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18"></path>
+                        <path d="M8 6V4h8v2"></path>
+                        <path d="M19 6l-1 14H6L5 6"></path>
+                        <path d="M10 11v6"></path>
+                        <path d="M14 11v6"></path>
+                    </svg>
+                    <span>Sil</span>
+                </button>
+                }
+            </div>
+        </div>
+        } @empty {
+        <div class="empty">Henüz yüklenmiş dosya bulunamadı.</div>
+        }
     </div>
     }
 </section>

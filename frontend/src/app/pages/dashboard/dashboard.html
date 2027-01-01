@@ -27,7 +27,8 @@
     <a routerLink="/orders" class="panel-link">Tüm Siparişler →</a>
   </div>
 
-  <div class="table-responsive">
+  <!-- MASAÜSTÜ TABLO GÖRÜNÜMÜ -->
+  <div class="table-responsive desktop-only">
     <table>
       <thead>
         <tr>
@@ -76,6 +77,48 @@
         }
       </tbody>
     </table>
+  </div>
+
+  <!-- MOBİL KART GÖRÜNÜMÜ -->
+  <div class="mobile-card-list">
+    @for (order of activeQueueOrders().slice(0, 5); track order.id) {
+      <div class="mobile-card">
+        <div class="mobile-card-header">
+          <div class="order-cell">
+            <strong class="order-no">{{ order.orderNo }}</strong>
+            <span class="order-company">{{ order.companyName }}</span>
+          </div>
+          <span class="badge" [ngClass]="getStatusClass(order.status)">
+            {{ getStatusLabel(order.status) }}
+          </span>
+        </div>
+
+        <div class="mobile-card-stats">
+          <div class="stat-item">
+            <span class="stat-label">Kuyruk</span>
+            <span class="stat-val">{{ order.queuePosition ? '#' + order.queuePosition : '-' }}</span>
+          </div>
+          <div class="stat-item highlight">
+            <span class="stat-label">Tahmini Süre</span>
+            <span class="stat-val">{{ formatDuration(order.estimatedDurationSeconds) }}</span>
+          </div>
+        </div>
+
+        <div class="mobile-card-footer">
+          <button type="button" class="btn-card-action" (click)="openOrderInfo(order)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span>Detayları Gör</span>
+          </button>
+        </div>
+      </div>
+    } @empty {
+      <div class="empty">Şu an üretim kuyruğunda aktif sipariş yok.</div>
+    }
   </div>
 
   @if (activeQueueOrders().length > 5) {
@@ -157,28 +200,30 @@
         <div class="section-title">
           <span>SİPARİŞ KALEMLERİ ({{ info.totalPartCount ?? 0 }} toplam parça)</span>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th>İç Kod</th>
-              <th>Ürün Adı</th>
-              <th>Adet</th>
-              <th>Toplam Parça</th>
-              <th>Satır Tutarı</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (item of info.items; track item.productId) {
-            <tr>
-              <td><strong>{{ item.internalCode }}</strong></td>
-              <td>{{ item.name }}</td>
-              <td>{{ item.quantity }} adet</td>
-              <td><strong>{{ item.totalPartCount }} adet</strong></td>
-              <td><strong>{{ (item.lineTotal ?? 0) | number:'1.2-2' }} ₺</strong></td>
-            </tr>
-            }
-          </tbody>
-        </table>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>İç Kod</th>
+                <th>Ürün Adı</th>
+                <th>Adet</th>
+                <th>Toplam Parça</th>
+                <th>Satır Tutarı</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of info.items; track item.productId) {
+              <tr>
+                <td><strong>{{ item.internalCode }}</strong></td>
+                <td>{{ item.name }}</td>
+                <td>{{ item.quantity }} adet</td>
+                <td><strong>{{ item.totalPartCount }} adet</strong></td>
+                <td><strong>{{ (item.lineTotal ?? 0) | number:'1.2-2' }} ₺</strong></td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
       }
     </div>

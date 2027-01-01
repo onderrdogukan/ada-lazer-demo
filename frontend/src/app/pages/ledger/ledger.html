@@ -28,7 +28,7 @@
 }
 
 <!-- ÖZET KARTLAR -->
-<div class="info-grid" style="margin-bottom: 1rem;">
+<div class="info-grid summary-grid" style="margin-bottom: 1rem;">
     <div class="info-item">
         <span class="info-label">{{ isAdmin() ? 'Toplam Alacak' : 'Toplam Borç' }}</span>
         <span class="info-value" style="font-size: 1.15rem; font-weight: 700;">
@@ -84,6 +84,7 @@
     @if (loading()) {
     <p class="muted">Yükleniyor...</p>
     } @else {
+    <!-- MASAÜSTÜ TABLO GÖRÜNÜMÜ -->
     <div class="table-responsive">
         <table>
             <thead>
@@ -171,6 +172,80 @@
                 }
             </tbody>
         </table>
+    </div>
+
+    <!-- MOBİL KART GÖRÜNÜMÜ -->
+    <div class="mobile-card-list">
+        @for (t of filteredTransactions(); track t.id) {
+        <div class="mobile-card">
+            <div class="mobile-card-header">
+                <div class="profile-cell">
+                    <strong class="profile-name">{{ t.referenceNo }}</strong>
+                    <span class="profile-code">{{ t.transactionDate | date:'dd.MM.yyyy HH:mm' }}</span>
+                </div>
+                <span class="badge" [ngClass]="t.type === 'Payment' ? 'ok' : 'cutting'">
+                    {{ getTypeLabel(t.type) }}
+                </span>
+            </div>
+
+            <div class="mobile-card-stats">
+                <div class="stat-item">
+                    @if (isAdmin()) {
+                    <span class="stat-label">Firma</span>
+                    <span class="stat-val">{{ t.companyName || '-' }}</span>
+                    } @else {
+                    <span class="stat-label">Yöntem</span>
+                    <span class="stat-val">{{ t.paymentMethod || '-' }}</span>
+                    }
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">{{ isAdmin() ? 'Alacak' : 'Borç' }}</span>
+                    <span class="stat-val">{{ t.debit > 0 ? ((t.debit | number:'1.2-2') + ' ₺') : '-' }}</span>
+                </div>
+                <div class="stat-item highlight">
+                    <span class="stat-label">{{ isAdmin() ? 'Tahsilat' : 'Ödeme' }}</span>
+                    <span class="stat-val">{{ t.credit > 0 ? ((t.credit | number:'1.2-2') + ' ₺') : '-' }}</span>
+                </div>
+            </div>
+
+            <div class="mobile-card-footer">
+                <button type="button" class="btn-icon-action edit" (click)="openInfoModal(t)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    <span>Detay</span>
+                </button>
+                <button type="button" class="btn-icon-action pdf" (click)="openPdfModal(t)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                    </svg>
+                    <span>PDF</span>
+                </button>
+                @if (isAdmin()) {
+                <button type="button" class="btn-icon-action delete" (click)="deleteTransaction(t)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18"></path>
+                        <path d="M8 6V4h8v2"></path>
+                        <path d="M19 6l-1 14H6L5 6"></path>
+                        <path d="M10 11v6"></path>
+                        <path d="M14 11v6"></path>
+                    </svg>
+                    <span>Sil</span>
+                </button>
+                }
+            </div>
+        </div>
+        } @empty {
+        <div class="empty">Kayıtlı cari hareket bulunamadı.</div>
+        }
     </div>
     }
 </section>

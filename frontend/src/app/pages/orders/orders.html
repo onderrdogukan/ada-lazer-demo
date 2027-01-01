@@ -58,6 +58,7 @@
     @if (loading()) {
     <p class="muted">Yükleniyor...</p>
     } @else {
+    <!-- MASAÜSTÜ TABLO GÖRÜNÜMÜ -->
     <div class="table-responsive">
         <table>
             <thead>
@@ -160,6 +161,94 @@
                 }
             </tbody>
         </table>
+    </div>
+
+    <!-- MOBİL KART GÖRÜNÜMÜ -->
+    <div class="mobile-card-list">
+        @for (o of filteredOrders(); track o.id) {
+        <div class="mobile-card">
+            <div class="mobile-card-header">
+                <div class="profile-cell">
+                    <strong class="profile-name">{{ o.orderNo }}</strong>
+                    <span class="profile-code">{{ o.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
+                </div>
+                <div class="status-shipment-cell" style="align-items: flex-end;">
+                    <span class="badge" [ngClass]="getStatusClass(o.status)">
+                        {{ getStatusLabel(o.status) }}
+                    </span>
+                    @if (o.shipment?.shipmentNo) {
+                    <a class="shipment-link" [routerLink]="['/shipments']"
+                        [queryParams]="{ shipmentId: o.shipment.id }">
+                        {{ o.shipment.shipmentNo }}
+                    </a>
+                    }
+                </div>
+            </div>
+
+            <div class="mobile-card-stats">
+                <div class="stat-item">
+                    @if (isAdmin()) {
+                    <span class="stat-label">Firma</span>
+                    <span class="stat-val">{{ o.companyName || '-' }}</span>
+                    } @else {
+                    <span class="stat-label">Parça</span>
+                    <span class="stat-val">{{ o.totalPartCount ?? 0 }} ad.</span>
+                    }
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Kuyruk</span>
+                    <span class="stat-val">{{ o.queuePosition ? '#' + o.queuePosition : '-' }}</span>
+                </div>
+                <div class="stat-item highlight">
+                    <span class="stat-label">Tutar</span>
+                    <span class="stat-val">{{ (o.totalAmount ?? 0) | number:'1.2-2' }} ₺</span>
+                </div>
+            </div>
+
+            <div class="mobile-card-footer">
+                <button type="button" class="btn-icon-action edit" (click)="openInfoModal(o)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    <span>Detay</span>
+                </button>
+                @if (isAdmin()) {
+                @if (o.status === 'InQueue') {
+                <button type="button" class="btn-quick cutting" [disabled]="saving()"
+                    (click)="quickUpdateStatus(o, 'Cutting', 1)">
+                    Kesime Başla
+                </button>
+                } @else if (o.status === 'Cutting') {
+                <button type="button" class="btn-quick complete" [disabled]="saving()"
+                    (click)="quickUpdateStatus(o, 'Completed', 100)">
+                    Tamamlandı
+                </button>
+                } @else if (o.status === 'Completed') {
+                <button type="button" class="btn-quick ship" [disabled]="saving()"
+                    (click)="openShipModal(o)">
+                    Sevk Et
+                </button>
+                }
+                <button type="button" class="btn-icon-action delete" (click)="deleteOrder(o)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18"></path>
+                        <path d="M8 6V4h8v2"></path>
+                        <path d="M19 6l-1 14H6L5 6"></path>
+                        <path d="M10 11v6"></path>
+                        <path d="M14 11v6"></path>
+                    </svg>
+                    <span>Sil</span>
+                </button>
+                }
+            </div>
+        </div>
+        } @empty {
+        <div class="empty">Kayıtlı sipariş bulunamadı.</div>
+        }
     </div>
     }
 </section>
@@ -353,30 +442,32 @@
                     <span>SİPARİŞ KALEMLERİ ({{ info.totalPartCount ?? 0 }} toplam parça)</span>
                 </div>
                 @if (info.items?.length) {
-                <table>
-                    <thead>
-                        <tr>
-                            <th>İç Kod</th>
-                            <th>Ürün Adı</th>
-                            <th>Ürün Adedi</th>
-                            <th>Toplam Parça</th>
-                            <th>Birim Fiyat</th>
-                            <th>Satır Tutarı</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @for (item of info.items; track item.productId) {
-                        <tr>
-                            <td><strong>{{ item.internalCode }}</strong></td>
-                            <td>{{ item.name }}</td>
-                            <td>{{ item.quantity }} adet</td>
-                            <td><strong>{{ item.totalPartCount }} adet</strong></td>
-                            <td>{{ (item.unitPrice ?? 0) | number:'1.2-2' }} ₺</td>
-                            <td><strong>{{ (item.lineTotal ?? 0) | number:'1.2-2' }} ₺</strong></td>
-                        </tr>
-                        }
-                    </tbody>
-                </table>
+                <div class="table-responsive" style="display: block;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>İç Kod</th>
+                                <th>Ürün Adı</th>
+                                <th>Ürün Adedi</th>
+                                <th>Toplam Parça</th>
+                                <th>Birim Fiyat</th>
+                                <th>Satır Tutarı</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (item of info.items; track item.productId) {
+                            <tr>
+                                <td><strong>{{ item.internalCode }}</strong></td>
+                                <td>{{ item.name }}</td>
+                                <td>{{ item.quantity }} adet</td>
+                                <td><strong>{{ item.totalPartCount }} adet</strong></td>
+                                <td>{{ (item.unitPrice ?? 0) | number:'1.2-2' }} ₺</td>
+                                <td><strong>{{ (item.lineTotal ?? 0) | number:'1.2-2' }} ₺</strong></td>
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
                 }
             </div>
         </div>
