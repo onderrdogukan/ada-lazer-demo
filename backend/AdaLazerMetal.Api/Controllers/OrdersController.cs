@@ -1,4 +1,4 @@
-using AdaLazerMetal.Core;
+ï»¿using AdaLazerMetal.Core;
 using AdaLazerMetal.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -21,7 +21,7 @@ public class OrdersController : ControllerBase
     public record OrderItemRequest(int ProductId, int Quantity);
 
     public record CreateOrderRequest(
-        int? CompanyId, // Admin gönderir, Customer kendi token'ından alınır
+        int? CompanyId, // Admin gÃ¶nderir, Customer kendi token'Ä±ndan alÄ±nÄ±r
         List<OrderItemRequest>? Items
     );
 
@@ -79,7 +79,7 @@ public class OrdersController : ControllerBase
         }
     }
 
-    // Siparişleri ve kuyruk bilgilerini listele (Firma sadece kendininkini görür)
+    // SipariÅŸleri ve kuyruk bilgilerini listele (Firma sadece kendininkini gÃ¶rÃ¼r)
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] int? companyId)
     {
@@ -161,12 +161,12 @@ public class OrdersController : ControllerBase
         return Ok(orders);
     }
 
-    // Yeni sipariş oluştur (Admin veya Customer)
+    // Yeni sipariÅŸ oluÅŸtur (Admin veya Customer)
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateOrderRequest request)
     {
         if (request.Items == null || request.Items.Count == 0)
-            return BadRequest(new { message = "Siparişte en az bir ürün olmalıdır." });
+            return BadRequest(new { message = "SipariÅŸte en az bir Ã¼rÃ¼n olmalÄ±dÄ±r." });
 
         int targetCompanyId;
         if (User.IsInRole("Customer"))
@@ -178,12 +178,12 @@ public class OrdersController : ControllerBase
         else
         {
             if (!request.CompanyId.HasValue)
-                return BadRequest(new { message = "Lütfen bir firma seçiniz." });
+                return BadRequest(new { message = "LÃ¼tfen bir firma seÃ§iniz." });
             targetCompanyId = request.CompanyId.Value;
         }
 
         if (!await _db.Companies.AnyAsync(c => c.Id == targetCompanyId))
-            return NotFound(new { message = "Firma bulunamadı." });
+            return NotFound(new { message = "Firma bulunamadÄ±." });
 
         var orderNo = await GenerateNextOrderNoAsync();
 
@@ -203,7 +203,7 @@ public class OrdersController : ControllerBase
         foreach (var item in request.Items)
         {
             if (item.Quantity <= 0)
-                return BadRequest(new { message = "Ürün adedi 0'dan büyük olmalıdır." });
+                return BadRequest(new { message = "ÃœrÃ¼n adedi 0'dan bÃ¼yÃ¼k olmalÄ±dÄ±r." });
 
             var product = await _db.Products
                 .Include(p => p.ProductParts)
@@ -211,21 +211,21 @@ public class OrdersController : ControllerBase
                 .FirstOrDefaultAsync(p => p.Id == item.ProductId && p.CompanyId == targetCompanyId);
 
             if (product == null)
-                return BadRequest(new { message = $"ProductId {item.ProductId} bulunamadı veya bu firmaya ait değil." });
+                return BadRequest(new { message = $"ProductId {item.ProductId} bulunamadÄ± veya bu firmaya ait deÄŸil." });
 
             var partsPerProduct = product.ProductParts.Sum(pp => pp.QuantityPerProduct);
             if (partsPerProduct <= 0)
             {
                 return BadRequest(new
                 {
-                    message = $"'{product.Name}' ({product.InternalCode}) ürününe ait parça reçetesi (BOM) tanımlı değil. Lütfen önce ürün reçetesine parça ekleyiniz."
+                    message = $"'{product.Name}' ({product.InternalCode}) Ã¼rÃ¼nÃ¼ne ait parÃ§a reÃ§etesi (BOM) tanÄ±mlÄ± deÄŸil. LÃ¼tfen Ã¶nce Ã¼rÃ¼n reÃ§etesine parÃ§a ekleyiniz."
                 });
             }
 
             var itemTotalParts = partsPerProduct * item.Quantity;
             totalParts += itemTotalParts;
 
-            // Sipariş anındaki parça fiyatlarını kilitle (snapshot)
+            // SipariÅŸ anÄ±ndaki parÃ§a fiyatlarÄ±nÄ± kilitle (snapshot)
             var unitPrice = product.ProductParts.Sum(pp => pp.QuantityPerProduct * (pp.Part?.UnitPrice ?? 0m));
             var lineTotal = unitPrice * item.Quantity;
             orderTotal += lineTotal;
@@ -242,10 +242,10 @@ public class OrdersController : ControllerBase
 
         order.TotalAmount = orderTotal;
 
-        // Kesim süresi tahmini: parça başına 30 saniye (en az 5 dk)
+        // Kesim sÃ¼resi tahmini: parÃ§a baÅŸÄ±na 30 saniye (en az 5 dk)
         order.EstimatedDurationSeconds = Math.Max(300, totalParts * 30);
 
-        // Aktif kuyruğun sonuna ekle
+        // Aktif kuyruÄŸun sonuna ekle
         var activeQueue = await _db.Orders
             .Where(o => o.Status == OrderStatus.InQueue || o.Status == OrderStatus.Cutting)
             .OrderByDescending(o => o.QueuePosition)
@@ -263,7 +263,7 @@ public class OrdersController : ControllerBase
 
         return Ok(new
         {
-            message = $"Sipariş oluşturuldu ve üretim kuyruğuna alındı ({orderNo}).",
+            message = $"SipariÅŸ oluÅŸturuldu ve Ã¼retim kuyruÄŸuna alÄ±ndÄ± ({orderNo}).",
             orderId = order.Id,
             orderNo = order.OrderNo,
             queuePosition = order.QueuePosition,
@@ -274,14 +274,14 @@ public class OrdersController : ControllerBase
         });
     }
 
-    // Sipariş durumunu ve kesim yüzdesini güncelle (Sadece Admin)
+    // SipariÅŸ durumunu ve kesim yÃ¼zdesini gÃ¼ncelle (Sadece Admin)
     [HttpPatch("{orderId:int}/status")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> UpdateStatus(int orderId, [FromBody] UpdateOrderStatusRequest request)
     {
         var order = await _db.Orders.FirstOrDefaultAsync(o => o.Id == orderId);
         if (order == null)
-            return NotFound(new { message = "Sipariş bulunamadı." });
+            return NotFound(new { message = "SipariÅŸ bulunamadÄ±." });
 
         order.Status = request.Status;
 
@@ -308,20 +308,20 @@ public class OrdersController : ControllerBase
 
         await _db.SaveChangesAsync();
 
-        // Kuyruktaki kalan aktif siparişlerin sırasını ve tahmini bitişini yenile
+        // Kuyruktaki kalan aktif sipariÅŸlerin sÄ±rasÄ±nÄ± ve tahmini bitiÅŸini yenile
         await RecalculateQueueAsync();
         await _db.SaveChangesAsync();
 
         return Ok(new
         {
-            message = "Sipariş durumu güncellendi.",
+            message = "SipariÅŸ durumu gÃ¼ncellendi.",
             orderId = order.Id,
             status = order.Status.ToString(),
             cuttingProgressPercent = order.CuttingProgressPercent
         });
     }
 
-    // Siparişi sil (Sadece Admin)
+    // SipariÅŸi sil (Sadece Admin)
     [HttpDelete("{orderId:int}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int orderId)
@@ -331,19 +331,19 @@ public class OrdersController : ControllerBase
             .FirstOrDefaultAsync(o => o.Id == orderId);
 
         if (order == null)
-            return NotFound(new { message = "Sipariş bulunamadı." });
+            return NotFound(new { message = "SipariÅŸ bulunamadÄ±." });
 
         var hasShipment = await _db.Shipments.AnyAsync(s => s.OrderId == orderId);
         if (hasShipment)
-            return BadRequest(new { message = "Sevkiyat kaydı bulunan sipariş silinemez. Önce sevkiyatı siliniz." });
+            return BadRequest(new { message = "Sevkiyat kaydÄ± bulunan sipariÅŸ silinemez. Ã–nce sevkiyatÄ± siliniz." });
 
         _db.Orders.Remove(order);
         await _db.SaveChangesAsync();
 
-        // Silinen sipariş aktif kuyruktaysa kalanların sırasını düzelt
+        // Silinen sipariÅŸ aktif kuyruktaysa kalanlarÄ±n sÄ±rasÄ±nÄ± dÃ¼zelt
         await RecalculateQueueAsync();
         await _db.SaveChangesAsync();
 
-        return Ok(new { message = $"Sipariş silindi ({order.OrderNo})." });
+        return Ok(new { message = $"SipariÅŸ silindi ({order.OrderNo})." });
     }
 }
