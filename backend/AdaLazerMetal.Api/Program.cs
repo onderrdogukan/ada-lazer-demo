@@ -1,4 +1,4 @@
-using System.Security.Claims;
+ï»¿using System.Security.Claims;
 using System.Text;
 using AdaLazerMetal.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -14,7 +14,7 @@ builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// 2. CORS (Frontend için)
+// 2. CORS (Frontend iÃ§in)
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 
 builder.Services.AddCors(options =>
@@ -53,7 +53,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 if (!int.TryParse(userIdClaim, out var userId) ||
                     !int.TryParse(tokenVersionClaim, out var tokenVersion))
                 {
-                    context.Fail("Geçersiz token bilgileri.");
+                    context.Fail("GeÃ§ersiz token bilgileri.");
                     return;
                 }
 
@@ -65,7 +65,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
                 if (user == null || !user.IsActive || user.TokenVersion != tokenVersion)
                 {
-                    context.Fail("Oturum süresi doldu veya þifre deðiþtirildi.");
+                    context.Fail("Oturum sÃ¼resi doldu veya ÅŸifre deÄŸiÅŸtirildi.");
                 }
             }
         };

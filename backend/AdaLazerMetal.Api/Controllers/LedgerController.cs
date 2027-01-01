@@ -1,4 +1,4 @@
-using AdaLazerMetal.Core;
+ï»¿using AdaLazerMetal.Core;
 using AdaLazerMetal.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -53,7 +53,7 @@ public class LedgerController : ControllerBase
         return $"ALM-C-{nextNumber:D5}";
     }
 
-    // Cari hareketleri ve bakiye özetini getir
+    // Cari hareketleri ve bakiye Ã¶zetini getir
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] int? companyId)
     {
@@ -110,10 +110,10 @@ public class LedgerController : ControllerBase
     public async Task<IActionResult> Create([FromBody] CreateLedgerRequest request)
     {
         if (!await _db.Companies.AnyAsync(c => c.Id == request.CompanyId))
-            return NotFound(new { message = "Firma bulunamadý." });
+            return NotFound(new { message = "Firma bulunamadÄ±." });
 
         if (request.Debit <= 0 && request.Credit <= 0)
-            return BadRequest(new { message = "Borç veya alacak tutarýndan en az biri 0'dan büyük olmalýdýr." });
+            return BadRequest(new { message = "BorÃ§ veya alacak tutarÄ±ndan en az biri 0'dan bÃ¼yÃ¼k olmalÄ±dÄ±r." });
 
         var referenceNo = string.IsNullOrWhiteSpace(request.ReferenceNo)
             ? await GenerateNextReferenceNoAsync()
@@ -152,7 +152,7 @@ public class LedgerController : ControllerBase
     {
         var tx = await _db.LedgerTransactions.FirstOrDefaultAsync(t => t.Id == id);
         if (tx == null)
-            return NotFound(new { message = "Cari hareket bulunamadý." });
+            return NotFound(new { message = "Cari hareket bulunamadÄ±." });
 
         _db.LedgerTransactions.Remove(tx);
         await _db.SaveChangesAsync();

@@ -1,4 +1,4 @@
-using AdaLazerMetal.Core;
+ï»¿using AdaLazerMetal.Core;
 using AdaLazerMetal.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -8,7 +8,7 @@ namespace AdaLazerMetal.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = "Admin")] // Sadece Admin erişebilir
+[Authorize(Roles = "Admin")] // Sadece Admin eriÅŸebilir
 public class CompaniesController : ControllerBase
 {
     private readonly AppDbContext _db;
@@ -40,7 +40,7 @@ public class CompaniesController : ControllerBase
         string? AddressDetail
     );
 
-    // Tüm firmaları ve kullanıcı/stok/sipariş sayılarını getir
+    // TÃ¼m firmalarÄ± ve kullanÄ±cÄ±/stok/sipariÅŸ sayÄ±larÄ±nÄ± getir
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -68,25 +68,25 @@ public class CompaniesController : ControllerBase
         return Ok(companies);
     }
 
-    // Yeni firma + o firmaya ait giriş hesabı oluştur
+    // Yeni firma + o firmaya ait giriÅŸ hesabÄ± oluÅŸtur
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateCompanyRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Phone))
-            return BadRequest(new { message = "Telefon numarası zorunludur." });
+            return BadRequest(new { message = "Telefon numarasÄ± zorunludur." });
 
         if (string.IsNullOrWhiteSpace(request.Name))
-            return BadRequest(new { message = "Firma adı boş olamaz." });
+            return BadRequest(new { message = "Firma adÄ± boÅŸ olamaz." });
 
         if (string.IsNullOrWhiteSpace(request.Username))
-            return BadRequest(new { message = "Kullanıcı adı boş olamaz." });
+            return BadRequest(new { message = "KullanÄ±cÄ± adÄ± boÅŸ olamaz." });
 
         if (string.IsNullOrWhiteSpace(request.Password) || request.Password.Length < 4)
-            return BadRequest(new { message = "Şifre en az 4 karakter olmalıdır." });
+            return BadRequest(new { message = "Åifre en az 4 karakter olmalÄ±dÄ±r." });
 
         var username = request.Username.Trim();
         if (await _db.Users.AnyAsync(u => u.Username == username))
-            return BadRequest(new { message = "Bu kullanıcı adı zaten kullanılıyor." });
+            return BadRequest(new { message = "Bu kullanÄ±cÄ± adÄ± zaten kullanÄ±lÄ±yor." });
 
         var company = new Company
         {
@@ -114,26 +114,26 @@ public class CompaniesController : ControllerBase
 
         return Ok(new
         {
-            message = "Firma ve kullanıcı hesabı oluşturuldu.",
+            message = "Firma ve kullanÄ±cÄ± hesabÄ± oluÅŸturuldu.",
             companyId = company.Id,
             companyName = company.Name,
             username = user.Username
         });
     }
 
-    // Firma bilgilerini güncelle
+    // Firma bilgilerini gÃ¼ncelle
     [HttpPut("{companyId:int}")]
     public async Task<IActionResult> Update(int companyId, [FromBody] UpdateCompanyRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Phone))
-            return BadRequest(new { message = "Telefon numarası zorunludur." });
+            return BadRequest(new { message = "Telefon numarasÄ± zorunludur." });
 
         if (string.IsNullOrWhiteSpace(request.Name))
-            return BadRequest(new { message = "Firma adı boş olamaz." });
+            return BadRequest(new { message = "Firma adÄ± boÅŸ olamaz." });
 
         var company = await _db.Companies.FirstOrDefaultAsync(c => c.Id == companyId);
         if (company == null)
-            return NotFound(new { message = "Firma bulunamadı." });
+            return NotFound(new { message = "Firma bulunamadÄ±." });
 
         company.Name = request.Name.Trim();
         company.TaxNumber = string.IsNullOrWhiteSpace(request.TaxNumber) ? null : request.TaxNumber.Trim();
@@ -144,10 +144,10 @@ public class CompaniesController : ControllerBase
         company.AddressDetail = string.IsNullOrWhiteSpace(request.AddressDetail) ? null : request.AddressDetail.Trim();
         await _db.SaveChangesAsync();
 
-        return Ok(new { message = "Firma bilgileri güncellendi." });
+        return Ok(new { message = "Firma bilgileri gÃ¼ncellendi." });
     }
 
-    // Firma sil (bağlı profil/parça/sipariş yoksa)
+    // Firma sil (baÄŸlÄ± profil/parÃ§a/sipariÅŸ yoksa)
     [HttpDelete("{companyId:int}")]
     public async Task<IActionResult> Delete(int companyId)
     {
@@ -159,10 +159,10 @@ public class CompaniesController : ControllerBase
             .FirstOrDefaultAsync(c => c.Id == companyId);
 
         if (company == null)
-            return NotFound(new { message = "Firma bulunamadı." });
+            return NotFound(new { message = "Firma bulunamadÄ±." });
 
         if (company.Profiles.Any() || company.Parts.Any() || company.Orders.Any())
-            return BadRequest(new { message = "Profil, parça veya sipariş kaydı bulunan firma silinemez." });
+            return BadRequest(new { message = "Profil, parÃ§a veya sipariÅŸ kaydÄ± bulunan firma silinemez." });
 
         if (company.Users.Any())
             _db.Users.RemoveRange(company.Users);

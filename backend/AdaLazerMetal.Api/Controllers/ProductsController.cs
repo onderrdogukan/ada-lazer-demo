@@ -1,4 +1,4 @@
-using AdaLazerMetal.Core;
+ï»¿using AdaLazerMetal.Core;
 using AdaLazerMetal.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -45,7 +45,7 @@ public class ProductsController : ControllerBase
         return int.TryParse(claim, out var id) ? id : null;
     }
 
-    // Ürünleri ve alt parça reçetelerini (BOM) getir
+    // ÃœrÃ¼nleri ve alt parÃ§a reÃ§etelerini (BOM) getir
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] int? companyId)
     {
@@ -97,21 +97,21 @@ public class ProductsController : ControllerBase
         return Ok(products);
     }
 
-    // Yeni ürün + reçete (BOM) oluþtur (Sadece Admin)
+    // Yeni Ã¼rÃ¼n + reÃ§ete (BOM) oluÅŸtur (Sadece Admin)
     [HttpPost]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create([FromBody] CreateProductRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Name))
-            return BadRequest(new { message = "Ürün adý zorunludur." });
+            return BadRequest(new { message = "ÃœrÃ¼n adÄ± zorunludur." });
 
         if (request.UnitPrice <= 0)
-            return BadRequest(new { message = "Birim fiyat 0'dan büyük olmalýdýr." });
+            return BadRequest(new { message = "Birim fiyat 0'dan bÃ¼yÃ¼k olmalÄ±dÄ±r." });
 
         if (!await _db.Companies.AnyAsync(c => c.Id == request.CompanyId))
-            return NotFound(new { message = "Firma bulunamadý." });
+            return NotFound(new { message = "Firma bulunamadÄ±." });
 
-        // Otomatik InternalCode üretimi: ALM-U-00001, ALM-U-00002...
+        // Otomatik InternalCode Ã¼retimi: ALM-U-00001, ALM-U-00002...
         var lastCode = await _db.Products
             .Where(p => p.InternalCode.StartsWith("ALM-U-"))
             .OrderByDescending(p => p.Id)
@@ -141,11 +141,11 @@ public class ProductsController : ControllerBase
         foreach (var item in request.Parts ?? new List<ProductPartItem>())
         {
             if (item.QuantityPerProduct <= 0)
-                return BadRequest(new { message = "Parça adedi 0'dan büyük olmalýdýr." });
+                return BadRequest(new { message = "ParÃ§a adedi 0'dan bÃ¼yÃ¼k olmalÄ±dÄ±r." });
 
             var partExists = await _db.Parts.AnyAsync(p => p.Id == item.PartId && p.CompanyId == request.CompanyId);
             if (!partExists)
-                return BadRequest(new { message = $"PartId {item.PartId} bulunamadý veya bu firmaya ait deðil." });
+                return BadRequest(new { message = $"PartId {item.PartId} bulunamadÄ± veya bu firmaya ait deÄŸil." });
 
             product.ProductParts.Add(new ProductPart
             {
@@ -159,29 +159,29 @@ public class ProductsController : ControllerBase
 
         return Ok(new
         {
-            message = $"Ürün ve reçetesi oluþturuldu ({internalCode}).",
+            message = $"ÃœrÃ¼n ve reÃ§etesi oluÅŸturuldu ({internalCode}).",
             productId = product.Id,
             internalCode
         });
     }
 
-    // Ürün + reçete (BOM) güncelle (Sadece Admin)
+    // ÃœrÃ¼n + reÃ§ete (BOM) gÃ¼ncelle (Sadece Admin)
     [HttpPut("{productId:int}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Update(int productId, [FromBody] UpdateProductRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Name))
-            return BadRequest(new { message = "Ürün adý zorunludur." });
+            return BadRequest(new { message = "ÃœrÃ¼n adÄ± zorunludur." });
 
         if (request.UnitPrice <= 0)
-            return BadRequest(new { message = "Birim fiyat 0'dan büyük olmalýdýr." });
+            return BadRequest(new { message = "Birim fiyat 0'dan bÃ¼yÃ¼k olmalÄ±dÄ±r." });
 
         var product = await _db.Products
             .Include(p => p.ProductParts)
             .FirstOrDefaultAsync(p => p.Id == productId);
 
         if (product == null)
-            return NotFound(new { message = "Ürün bulunamadý." });
+            return NotFound(new { message = "ÃœrÃ¼n bulunamadÄ±." });
 
         product.CustomerProductCode = request.CustomerProductCode?.Trim() ?? string.Empty;
         product.Name = request.Name.Trim();
@@ -189,17 +189,17 @@ public class ProductsController : ControllerBase
         product.UnitPrice = request.UnitPrice;
         product.ImageUrl = string.IsNullOrWhiteSpace(request.ImageUrl) ? null : request.ImageUrl.Trim();
 
-        // Mevcut reçeteyi temizle ve yenisini ekle
+        // Mevcut reÃ§eteyi temizle ve yenisini ekle
         _db.ProductParts.RemoveRange(product.ProductParts);
 
         foreach (var item in request.Parts ?? new List<ProductPartItem>())
         {
             if (item.QuantityPerProduct <= 0)
-                return BadRequest(new { message = "Parça adedi 0'dan büyük olmalýdýr." });
+                return BadRequest(new { message = "ParÃ§a adedi 0'dan bÃ¼yÃ¼k olmalÄ±dÄ±r." });
 
             var partExists = await _db.Parts.AnyAsync(p => p.Id == item.PartId && p.CompanyId == product.CompanyId);
             if (!partExists)
-                return BadRequest(new { message = $"PartId {item.PartId} bulunamadý veya bu firmaya ait deðil." });
+                return BadRequest(new { message = $"PartId {item.PartId} bulunamadÄ± veya bu firmaya ait deÄŸil." });
 
             product.ProductParts.Add(new ProductPart
             {
@@ -209,10 +209,10 @@ public class ProductsController : ControllerBase
         }
 
         await _db.SaveChangesAsync();
-        return Ok(new { message = "Ürün ve reçetesi güncellendi." });
+        return Ok(new { message = "ÃœrÃ¼n ve reÃ§etesi gÃ¼ncellendi." });
     }
 
-    // Ürün sil (Sadece Admin)
+    // ÃœrÃ¼n sil (Sadece Admin)
     [HttpDelete("{productId:int}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int productId)
@@ -222,16 +222,16 @@ public class ProductsController : ControllerBase
             .FirstOrDefaultAsync(p => p.Id == productId);
 
         if (product == null)
-            return NotFound(new { message = "Ürün bulunamadý." });
+            return NotFound(new { message = "ÃœrÃ¼n bulunamadÄ±." });
 
         var usedInOrder = await _db.OrderItems.AnyAsync(oi => oi.ProductId == productId);
         if (usedInOrder)
-            return BadRequest(new { message = "Sipariþlerde kullanýlan ürün silinemez." });
+            return BadRequest(new { message = "SipariÅŸlerde kullanÄ±lan Ã¼rÃ¼n silinemez." });
 
         _db.ProductParts.RemoveRange(product.ProductParts);
         _db.Products.Remove(product);
         await _db.SaveChangesAsync();
 
-        return Ok(new { message = "Ürün silindi." });
+        return Ok(new { message = "ÃœrÃ¼n silindi." });
     }
 }

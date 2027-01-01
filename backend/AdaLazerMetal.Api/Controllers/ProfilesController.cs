@@ -1,4 +1,4 @@
-using AdaLazerMetal.Core;
+ï»¿using AdaLazerMetal.Core;
 using AdaLazerMetal.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -32,14 +32,14 @@ public class ProfilesController : ControllerBase
         string? Description
     );
 
-    // JWT içinden giriþ yapan firmanýn ID'sini oku (Admin ise null)
+    // JWT iÃ§inden giriÅŸ yapan firmanÄ±n ID'sini oku (Admin ise null)
     private int? GetCurrentCompanyId()
     {
         var claim = User.FindFirst("CompanyId")?.Value;
         return int.TryParse(claim, out var id) ? id : null;
     }
 
-    // Profilleri listele (Firma sadece kendininkini görür, Admin isterse ?companyId= ile filtreler)
+    // Profilleri listele (Firma sadece kendininkini gÃ¶rÃ¼r, Admin isterse ?companyId= ile filtreler)
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] int? companyId)
     {
@@ -76,28 +76,28 @@ public class ProfilesController : ControllerBase
         return Ok(profiles);
     }
 
-    // Yeni profil kartý tanýmla (Sadece Admin) — Code boþsa otomatik PR-1001, PR-1002... üretir
+    // Yeni profil kartÄ± tanÄ±mla (Sadece Admin) â€” Code boÅŸsa otomatik PR-1001, PR-1002... Ã¼retir
     [HttpPost]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create([FromBody] CreateProfileRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.ProfileSpec))
-            return BadRequest(new { message = "Profil özelliði boþ olamaz." });
+            return BadRequest(new { message = "Profil Ã¶zelliÄŸi boÅŸ olamaz." });
 
         if (request.LengthMm <= 0)
-            return BadRequest(new { message = "Boy uzunluðu 0'dan büyük olmalýdýr." });
+            return BadRequest(new { message = "Boy uzunluÄŸu 0'dan bÃ¼yÃ¼k olmalÄ±dÄ±r." });
 
         if (request.UnitWeightKg < 0)
-            return BadRequest(new { message = "Birim aðýrlýk negatif olamaz." });
+            return BadRequest(new { message = "Birim aÄŸÄ±rlÄ±k negatif olamaz." });
 
         if (request.SentBars < 0)
-            return BadRequest(new { message = "Gönderilen boy adedi negatif olamaz." });
+            return BadRequest(new { message = "GÃ¶nderilen boy adedi negatif olamaz." });
         
         if (request.UnitWeightKg <= 0)
-            return BadRequest(new { message = "Birim aðýrlýk 0'dan büyük olmalýdýr." });
+            return BadRequest(new { message = "Birim aÄŸÄ±rlÄ±k 0'dan bÃ¼yÃ¼k olmalÄ±dÄ±r." });
 
         if (!await _db.Companies.AnyAsync(c => c.Id == request.CompanyId))
-            return NotFound(new { message = "Firma bulunamadý." });
+            return NotFound(new { message = "Firma bulunamadÄ±." });
 
         var existingCodes = await _db.Profiles
             .Where(p => p.Code != null && p.Code.StartsWith("PR-"))
@@ -132,7 +132,7 @@ public class ProfilesController : ControllerBase
                 ProfileId = profile.Id,
                 BarCount = request.SentBars,
                 TotalWeightKg = request.SentBars * request.UnitWeightKg,
-                Description = "Baþlangýç stok giriþi",
+                Description = "BaÅŸlangÄ±Ã§ stok giriÅŸi",
                 EntryDate = DateTime.UtcNow
             });
             await _db.SaveChangesAsync();
@@ -140,23 +140,23 @@ public class ProfilesController : ControllerBase
 
         return Ok(new
         {
-            message = "Profil kartý oluþturuldu.",
+            message = "Profil kartÄ± oluÅŸturuldu.",
             profileId = profile.Id,
             code = profile.Code
         });
     }
 
-    // Profile stok giriþi yap (Sadece Admin - Gelen Boy sayýsýný artýrýr)
+    // Profile stok giriÅŸi yap (Sadece Admin - Gelen Boy sayÄ±sÄ±nÄ± artÄ±rÄ±r)
     [HttpPost("{profileId:int}/entries")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> AddEntry(int profileId, [FromBody] AddProfileEntryRequest request)
     {
         if (request.BarCount <= 0)
-            return BadRequest(new { message = "Boy adedi 0'dan büyük olmalýdýr." });
+            return BadRequest(new { message = "Boy adedi 0'dan bÃ¼yÃ¼k olmalÄ±dÄ±r." });
 
         var profile = await _db.Profiles.FirstOrDefaultAsync(p => p.Id == profileId);
         if (profile == null)
-            return NotFound(new { message = "Profil bulunamadý." });
+            return NotFound(new { message = "Profil bulunamadÄ±." });
 
         var entry = new ProfileEntry
         {
@@ -175,7 +175,7 @@ public class ProfilesController : ControllerBase
 
         return Ok(new
         {
-            message = "Profil giriþi kaydedildi.",
+            message = "Profil giriÅŸi kaydedildi.",
             profileId = profile.Id,
             sentBars = profile.SentBars,
             availableBars = profile.SentBars - profile.UsedBars - profile.ReservedBars
@@ -189,28 +189,28 @@ public class ProfilesController : ControllerBase
         int SentBars
     );
 
-    // Profil kartýný güncelle (Sadece Admin)
+    // Profil kartÄ±nÄ± gÃ¼ncelle (Sadece Admin)
     [HttpPut("{profileId:int}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Update(int profileId, [FromBody] UpdateProfileRequest request)
     {
 
         if (string.IsNullOrWhiteSpace(request.ProfileSpec))
-            return BadRequest(new { message = "Profil özelliði boþ olamaz." });
+            return BadRequest(new { message = "Profil Ã¶zelliÄŸi boÅŸ olamaz." });
 
         if (request.LengthMm <= 0)
-            return BadRequest(new { message = "Boy uzunluðu 0'dan büyük olmalýdýr." });
+            return BadRequest(new { message = "Boy uzunluÄŸu 0'dan bÃ¼yÃ¼k olmalÄ±dÄ±r." });
 
         if (request.UnitWeightKg < 0)
-            return BadRequest(new { message = "Birim aðýrlýk negatif olamaz." });
+            return BadRequest(new { message = "Birim aÄŸÄ±rlÄ±k negatif olamaz." });
 
         var profile = await _db.Profiles.FirstOrDefaultAsync(p => p.Id == profileId);
         if (profile == null)
-            return NotFound(new { message = "Profil bulunamadý." });
+            return NotFound(new { message = "Profil bulunamadÄ±." });
 
         var minRequiredBars = profile.UsedBars + profile.ReservedBars;
         if (request.SentBars < minRequiredBars)
-            return BadRequest(new { message = $"Gönderilen boy adedi, kullanýlan ve rezerve edilen toplamdan ({minRequiredBars}) az olamaz." });
+            return BadRequest(new { message = $"GÃ¶nderilen boy adedi, kullanÄ±lan ve rezerve edilen toplamdan ({minRequiredBars}) az olamaz." });
 
         profile.ProfileSpec = request.ProfileSpec.Trim();
         profile.LengthMm = request.LengthMm;
@@ -219,7 +219,7 @@ public class ProfilesController : ControllerBase
 
         await _db.SaveChangesAsync();
 
-        return Ok(new { message = "Profil güncellendi." });
+        return Ok(new { message = "Profil gÃ¼ncellendi." });
     }
 
     // Profil sil (Sadece Admin)
@@ -229,10 +229,10 @@ public class ProfilesController : ControllerBase
     {
         var profile = await _db.Profiles.FirstOrDefaultAsync(p => p.Id == profileId);
         if (profile == null)
-            return NotFound(new { message = "Profil bulunamadý." });
+            return NotFound(new { message = "Profil bulunamadÄ±." });
 
         if (profile.UsedBars > 0 || profile.ReservedBars > 0)
-            return BadRequest(new { message = "Kullanýlmýþ veya sipariþte rezerve edilmiþ profil silinemez." });
+            return BadRequest(new { message = "KullanÄ±lmÄ±ÅŸ veya sipariÅŸte rezerve edilmiÅŸ profil silinemez." });
 
         var hasEntries = await _db.ProfileEntries.AnyAsync(e => e.ProfileId == profileId);
         if (hasEntries)

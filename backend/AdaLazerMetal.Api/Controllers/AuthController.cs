@@ -1,4 +1,4 @@
-using System.IdentityModel.Tokens.Jwt;
+ï»¿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -34,7 +34,7 @@ public class AuthController : ControllerBase
             .FirstOrDefaultAsync(u => u.Username == request.Username && u.IsActive);
 
         if (user == null || user.PasswordHash != DbSeeder.HashPassword(request.Password))
-            return Unauthorized(new { message = "Kullanýcý adý veya þifre hatalý." });
+            return Unauthorized(new { message = "KullanÄ±cÄ± adÄ± veya ÅŸifre hatalÄ±." });
 
         var claims = new List<Claim>
         {
@@ -79,10 +79,10 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.NewPassword) || request.NewPassword.Length < 8)
-            return BadRequest(new { message = "Yeni þifre en az 8 karakter olmalýdýr." });
+            return BadRequest(new { message = "Yeni ÅŸifre en az 8 karakter olmalÄ±dÄ±r." });
 
         if (request.CurrentPassword == request.NewPassword)
-            return BadRequest(new { message = "Yeni þifre mevcut þifreyle ayný olamaz." });
+            return BadRequest(new { message = "Yeni ÅŸifre mevcut ÅŸifreyle aynÄ± olamaz." });
 
         var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!int.TryParse(userIdClaim, out var userId))
@@ -93,7 +93,7 @@ public class AuthController : ControllerBase
             return Unauthorized();
 
         if (user.PasswordHash != DbSeeder.HashPassword(request.CurrentPassword))
-            return BadRequest(new { message = "Mevcut þifre hatalý." });
+            return BadRequest(new { message = "Mevcut ÅŸifre hatalÄ±." });
 
         user.PasswordHash = DbSeeder.HashPassword(request.NewPassword);
         user.MustChangePassword = false;
@@ -102,7 +102,7 @@ public class AuthController : ControllerBase
 
         await _db.SaveChangesAsync();
 
-        return Ok(new { message = "Þifre baþarýyla güncellendi. Lütfen tekrar giriþ yapýn." });
+        return Ok(new { message = "Åžifre baÅŸarÄ±yla gÃ¼ncellendi. LÃ¼tfen tekrar giriÅŸ yapÄ±n." });
     }
 
     [Authorize(Roles = "Admin")]
@@ -113,14 +113,14 @@ public class AuthController : ControllerBase
     {
         var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == id);
         if (user == null)
-            return NotFound(new { message = "Kullanýcý bulunamadý." });
+            return NotFound(new { message = "KullanÄ±cÄ± bulunamadÄ±." });
 
         var tempPassword = string.IsNullOrWhiteSpace(request?.TemporaryPassword)
             ? GenerateTemporaryPassword()
             : request.TemporaryPassword.Trim();
 
         if (tempPassword.Length < 8)
-            return BadRequest(new { message = "Geçici þifre en az 8 karakter olmalýdýr." });
+            return BadRequest(new { message = "GeÃ§ici ÅŸifre en az 8 karakter olmalÄ±dÄ±r." });
 
         user.PasswordHash = DbSeeder.HashPassword(tempPassword);
         user.MustChangePassword = true;

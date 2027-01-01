@@ -1,4 +1,4 @@
-namespace AdaLazerMetal.Core;
+ï»¿namespace AdaLazerMetal.Core;
 
 public class Company
 {
@@ -6,8 +6,8 @@ public class Company
     public string Name { get; set; } = string.Empty;
     public string? TaxNumber { get; set; }
     public string Phone { get; set; } = string.Empty;
-    public string? City { get; set; }          // Ýl
-    public string? District { get; set; }      // Ýlçe
+    public string? City { get; set; }          // Ä°l
+    public string? District { get; set; }      // Ä°lÃ§e
     public string? Neighborhood { get; set; }  // Mahalle
     public string? AddressDetail { get; set; } // Sokak, Cadde, Bina No vb.
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -25,7 +25,7 @@ public class Company
 public class User
 {
     public int Id { get; set; }
-    public int? CompanyId { get; set; } // Admin için null
+    public int? CompanyId { get; set; } // Admin iÃ§in null
     public Company? Company { get; set; }
 
     public string Username { get; set; } = string.Empty;
@@ -44,13 +44,13 @@ public class Profile
     public int CompanyId { get; set; }
     public Company Company { get; set; } = null!;
 
-    public string Code { get; set; } = string.Empty;         // Örn: PR-1001
-    public string ProfileSpec { get; set; } = string.Empty;  // Örn: 30x30-1,5_6000_Clk
+    public string Code { get; set; } = string.Empty;         // Ã–rn: PR-1001
+    public string ProfileSpec { get; set; } = string.Empty;  // Ã–rn: 30x30-1,5_6000_Clk
     public int LengthMm { get; set; } = 6000;
     public decimal UnitWeightKg { get; set; }
     public int SentBars { get; set; }                        // Gelen boy
-    public int UsedBars { get; set; }                        // Kullanýlan boy
-    public int ReservedBars { get; set; }                    // Sipariþlere ayrýlan boy
+    public int UsedBars { get; set; }                        // KullanÄ±lan boy
+    public int ReservedBars { get; set; }                    // SipariÅŸlere ayrÄ±lan boy
 
     public ICollection<ProfileEntry> Entries { get; set; } = new List<ProfileEntry>();
 }
@@ -177,8 +177,8 @@ public class LedgerTransaction
     public string ReferenceNo { get; set; } = string.Empty;
     public string? PaymentMethod { get; set; } // Banka, Nakit vb.
     public string? Description { get; set; }
-    public decimal Debit { get; set; }           // Borç
-    public decimal Credit { get; set; }          // Alacak / Ödeme
+    public decimal Debit { get; set; }           // BorÃ§
+    public decimal Credit { get; set; }          // Alacak / Ã–deme
     public decimal? SubtotalExclVat { get; set; }
     public DateTime TransactionDate { get; set; } = DateTime.UtcNow;
 }
@@ -204,7 +204,7 @@ public sealed record ChangePasswordRequest(
 );
 
 public sealed record AdminResetPasswordRequest(
-    string? TemporaryPassword // null gelirse sistem üretir
+    string? TemporaryPassword // null gelirse sistem Ã¼retir
 );
 
 public sealed record AdminResetPasswordResponse(

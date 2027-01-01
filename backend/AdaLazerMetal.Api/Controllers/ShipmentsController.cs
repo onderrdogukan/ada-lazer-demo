@@ -1,4 +1,4 @@
-using AdaLazerMetal.Core;
+ï»¿using AdaLazerMetal.Core;
 using AdaLazerMetal.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -66,7 +66,7 @@ public class ShipmentsController : ControllerBase
         return $"ALM-C-{nextNumber:D5}";
     }
 
-    // Sevkiyatlarý listele (Firma sadece kendininkini görür)
+    // SevkiyatlarÄ± listele (Firma sadece kendininkini gÃ¶rÃ¼r)
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] int? companyId)
     {
@@ -117,20 +117,20 @@ public class ShipmentsController : ControllerBase
         return Ok(shipments);
     }
 
-    // Yeni sevkiyat oluþtur (Sadece Admin - Sipariþi otomatik Shipped yapar ve Cariye borç yazar)
+    // Yeni sevkiyat oluÅŸtur (Sadece Admin - SipariÅŸi otomatik Shipped yapar ve Cariye borÃ§ yazar)
     [HttpPost]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create([FromBody] CreateShipmentRequest request)
     {
         if (request.NetWeightKg <= 0)
-            return BadRequest(new { message = "Net aðýrlýk 0'dan büyük olmalýdýr." });
+            return BadRequest(new { message = "Net aÄŸÄ±rlÄ±k 0'dan bÃ¼yÃ¼k olmalÄ±dÄ±r." });
 
         var order = await _db.Orders.FirstOrDefaultAsync(o => o.Id == request.OrderId);
         if (order == null)
-            return NotFound(new { message = "Sipariþ bulunamadý." });
+            return NotFound(new { message = "SipariÅŸ bulunamadÄ±." });
 
         if (order.Status == OrderStatus.Shipped)
-            return BadRequest(new { message = $"{order.OrderNo} numaralý sipariþ zaten sevk edilmiþ." });
+            return BadRequest(new { message = $"{order.OrderNo} numaralÄ± sipariÅŸ zaten sevk edilmiÅŸ." });
 
         var shipmentNo = await GenerateNextShipmentNoAsync();
 
@@ -151,7 +151,7 @@ public class ShipmentsController : ControllerBase
 
         _db.Shipments.Add(shipment);
 
-        // Sipariþ tutarý 0'dan büyükse cari hesaba otomatik borç (Invoice) kaydý düþ
+        // SipariÅŸ tutarÄ± 0'dan bÃ¼yÃ¼kse cari hesaba otomatik borÃ§ (Invoice) kaydÄ± dÃ¼ÅŸ
         string? ledgerRefNo = null;
         if (order.TotalAmount > 0)
         {
@@ -163,7 +163,7 @@ public class ShipmentsController : ControllerBase
                 Type = LedgerTransactionType.Invoice,
                 ReferenceNo = ledgerRefNo,
                 PaymentMethod = null,
-                Description = $"{order.OrderNo} nolu sipariþ sevkiyatý ({shipmentNo})",
+                Description = $"{order.OrderNo} nolu sipariÅŸ sevkiyatÄ± ({shipmentNo})",
                 Debit = order.TotalAmount,
                 Credit = 0,
                 SubtotalExclVat = null,
@@ -178,8 +178,8 @@ public class ShipmentsController : ControllerBase
         return Ok(new
         {
             message = ledgerRefNo != null
-                ? $"Sevkiyat oluþturuldu ({shipmentNo}), sipariþ sevk edildi ve cariye {ledgerRefNo} borç kaydý iþlendi."
-                : $"Sevkiyat oluþturuldu ({shipmentNo}) ve sipariþ 'Sevk Edildi' durumuna alýndý.",
+                ? $"Sevkiyat oluÅŸturuldu ({shipmentNo}), sipariÅŸ sevk edildi ve cariye {ledgerRefNo} borÃ§ kaydÄ± iÅŸlendi."
+                : $"Sevkiyat oluÅŸturuldu ({shipmentNo}) ve sipariÅŸ 'Sevk Edildi' durumuna alÄ±ndÄ±.",
             shipmentId = shipment.Id,
             shipmentNo = shipment.ShipmentNo,
             ledgerRefNo,
@@ -195,7 +195,7 @@ public class ShipmentsController : ControllerBase
     {
         var shipment = await _db.Shipments.FirstOrDefaultAsync(s => s.Id == id);
         if (shipment == null)
-            return NotFound(new { message = "Sevkiyat bulunamadý." });
+            return NotFound(new { message = "Sevkiyat bulunamadÄ±." });
 
         _db.Shipments.Remove(shipment);
         await _db.SaveChangesAsync();

@@ -1,4 +1,4 @@
-using AdaLazerMetal.Core;
+ï»¿using AdaLazerMetal.Core;
 using AdaLazerMetal.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -43,7 +43,7 @@ public class PartsController : ControllerBase
         return int.TryParse(claim, out var id) ? id : null;
     }
 
-    // Parçalarý listele (Firma sadece kendininkini görür)
+    // ParÃ§alarÄ± listele (Firma sadece kendininkini gÃ¶rÃ¼r)
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] int? companyId)
     {
@@ -81,28 +81,28 @@ public class PartsController : ControllerBase
         return Ok(parts);
     }
 
-    // Yeni parça tanýmla (Sadece Admin)
+    // Yeni parÃ§a tanÄ±mla (Sadece Admin)
     [HttpPost]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create([FromBody] CreatePartRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Name))
-            return BadRequest(new { message = "Parça adý boþ olamaz." });
+            return BadRequest(new { message = "ParÃ§a adÄ± boÅŸ olamaz." });
 
         if (request.LengthMm <= 0)
-            return BadRequest(new { message = "Kesim boyu 0'dan büyük olmalýdýr." });
+            return BadRequest(new { message = "Kesim boyu 0'dan bÃ¼yÃ¼k olmalÄ±dÄ±r." });
 
         if (request.UnitPrice <= 0)
-            return BadRequest(new { message = "Birim fiyat 0'dan büyük olmalýdýr." });
+            return BadRequest(new { message = "Birim fiyat 0'dan bÃ¼yÃ¼k olmalÄ±dÄ±r." });
 
         var profile = await _db.Profiles.FirstOrDefaultAsync(p => p.Id == request.ProfileId);
         if (profile == null)
-            return NotFound(new { message = "Baðlanacak profil bulunamadý." });
+            return NotFound(new { message = "BaÄŸlanacak profil bulunamadÄ±." });
 
         if (profile.CompanyId != request.CompanyId)
-            return BadRequest(new { message = "Seçilen profil bu firmaya ait deðil." });
+            return BadRequest(new { message = "SeÃ§ilen profil bu firmaya ait deÄŸil." });
 
-        // Otomatik ALM-P-00001, ALM-P-00002... kod üretimi
+        // Otomatik ALM-P-00001, ALM-P-00002... kod Ã¼retimi
         var existingCodes = await _db.Parts
             .Where(p => p.InternalCode != null && p.InternalCode.StartsWith("ALM-P-"))
             .Select(p => p.InternalCode)
@@ -130,36 +130,36 @@ public class PartsController : ControllerBase
 
         return Ok(new
         {
-            message = "Parça oluþturuldu.",
+            message = "ParÃ§a oluÅŸturuldu.",
             partId = part.Id,
             internalCode = part.InternalCode
         });
     }
 
-    // Parça güncelle (Sadece Admin) — InternalCode sabit kalýr, deðiþtirilemez
+    // ParÃ§a gÃ¼ncelle (Sadece Admin) â€” InternalCode sabit kalÄ±r, deÄŸiÅŸtirilemez
     [HttpPut("{partId:int}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Update(int partId, [FromBody] UpdatePartRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Name))
-            return BadRequest(new { message = "Parça adý boþ olamaz." });
+            return BadRequest(new { message = "ParÃ§a adÄ± boÅŸ olamaz." });
 
         if (request.LengthMm <= 0)
-            return BadRequest(new { message = "Kesim boyu 0'dan büyük olmalýdýr." });
+            return BadRequest(new { message = "Kesim boyu 0'dan bÃ¼yÃ¼k olmalÄ±dÄ±r." });
 
         if (request.UnitPrice <= 0)
-            return BadRequest(new { message = "Birim fiyat 0'dan büyük olmalýdýr." });
+            return BadRequest(new { message = "Birim fiyat 0'dan bÃ¼yÃ¼k olmalÄ±dÄ±r." });
 
         var part = await _db.Parts.FirstOrDefaultAsync(p => p.Id == partId);
         if (part == null)
-            return NotFound(new { message = "Parça bulunamadý." });
+            return NotFound(new { message = "ParÃ§a bulunamadÄ±." });
 
         var profile = await _db.Profiles.FirstOrDefaultAsync(p => p.Id == request.ProfileId);
         if (profile == null)
-            return NotFound(new { message = "Baðlanacak profil bulunamadý." });
+            return NotFound(new { message = "BaÄŸlanacak profil bulunamadÄ±." });
 
         if (profile.CompanyId != part.CompanyId)
-            return BadRequest(new { message = "Seçilen profil bu parçanýn firmasýna ait deðil." });
+            return BadRequest(new { message = "SeÃ§ilen profil bu parÃ§anÄ±n firmasÄ±na ait deÄŸil." });
 
         part.ProfileId = request.ProfileId;
         part.CustomerPartCode = string.IsNullOrWhiteSpace(request.CustomerPartCode) ? string.Empty : request.CustomerPartCode.Trim();
@@ -170,21 +170,21 @@ public class PartsController : ControllerBase
 
         await _db.SaveChangesAsync();
 
-        return Ok(new { message = "Parça güncellendi." });
+        return Ok(new { message = "ParÃ§a gÃ¼ncellendi." });
     }
 
-    // Parça sil (Sadece Admin)
+    // ParÃ§a sil (Sadece Admin)
     [HttpDelete("{partId:int}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int partId)
     {
         var part = await _db.Parts.FirstOrDefaultAsync(p => p.Id == partId);
         if (part == null)
-            return NotFound(new { message = "Parça bulunamadý." });
+            return NotFound(new { message = "ParÃ§a bulunamadÄ±." });
 
         _db.Parts.Remove(part);
         await _db.SaveChangesAsync();
 
-        return Ok(new { message = "Parça silindi." });
+        return Ok(new { message = "ParÃ§a silindi." });
     }
 }

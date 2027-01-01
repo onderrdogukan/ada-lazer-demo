@@ -1,4 +1,4 @@
-using AdaLazerMetal.Core;
+ï»¿using AdaLazerMetal.Core;
 using AdaLazerMetal.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -32,7 +32,7 @@ public class FilesController : ControllerBase
         return int.TryParse(claim, out var id) ? id : 0;
     }
 
-    // Dosyalarý listele (Firma sadece kendininkini görür)
+    // DosyalarÄ± listele (Firma sadece kendininkini gÃ¶rÃ¼r)
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] int? companyId)
     {
@@ -73,13 +73,13 @@ public class FilesController : ControllerBase
         return Ok(files);
     }
 
-    // Dosya sil (Firma sadece kendi dosyasýný silebilir)
+    // Dosya sil (Firma sadece kendi dosyasÄ±nÄ± silebilir)
     [HttpDelete("{fileId:int}")]
     public async Task<IActionResult> Delete(int fileId)
     {
         var record = await _db.Files.FirstOrDefaultAsync(f => f.Id == fileId);
         if (record == null)
-            return NotFound(new { message = "Dosya bulunamadý." });
+            return NotFound(new { message = "Dosya bulunamadÄ±." });
 
         if (User.IsInRole("Customer") &&
             (record.CompanyId != GetCurrentCompanyId() || record.UploadedByUserId != GetCurrentUserId()))
@@ -96,7 +96,7 @@ public class FilesController : ControllerBase
         return Ok(new { message = "Dosya silindi." });
     }
 
-    // Dosya yükle (CAD, PDF, görsel)
+    // Dosya yÃ¼kle (CAD, PDF, gÃ¶rsel)
     [HttpPost("upload")]
     public async Task<IActionResult> Upload(
         [FromForm] IFormFile file,
@@ -104,7 +104,7 @@ public class FilesController : ControllerBase
         [FromForm] int? companyId)
     {
         if (file == null || file.Length == 0)
-            return BadRequest(new { message = "Geçerli bir dosya seçmelisiniz." });
+            return BadRequest(new { message = "GeÃ§erli bir dosya seÃ§melisiniz." });
 
         int targetCompanyId;
         if (User.IsInRole("Customer"))
@@ -116,7 +116,7 @@ public class FilesController : ControllerBase
         else
         {
             if (!companyId.HasValue)
-                return BadRequest(new { message = "Admin için companyId zorunludur." });
+                return BadRequest(new { message = "Admin iÃ§in companyId zorunludur." });
             targetCompanyId = companyId.Value;
         }
 
@@ -148,26 +148,26 @@ public class FilesController : ControllerBase
 
         return Ok(new
         {
-            message = "Dosya yüklendi.",
+            message = "Dosya yÃ¼klendi.",
             fileId = record.Id,
             record.OriginalFileName,
             record.SizeBytes
         });
     }
 
-    // Dosya indir (Firma sadece kendi dosyasýný indirebilir)
+    // Dosya indir (Firma sadece kendi dosyasÄ±nÄ± indirebilir)
     [HttpGet("{fileId:int}/download")]
     public async Task<IActionResult> Download(int fileId)
     {
         var record = await _db.Files.FirstOrDefaultAsync(f => f.Id == fileId);
         if (record == null)
-            return NotFound(new { message = "Dosya bulunamadý." });
+            return NotFound(new { message = "Dosya bulunamadÄ±." });
 
         if (User.IsInRole("Customer") && record.CompanyId != GetCurrentCompanyId())
             return Forbid();
 
         if (!System.IO.File.Exists(record.StoragePath))
-            return NotFound(new { message = "Dosya diskte bulunamadý." });
+            return NotFound(new { message = "Dosya diskte bulunamadÄ±." });
 
         var bytes = await System.IO.File.ReadAllBytesAsync(record.StoragePath);
         return File(bytes, record.ContentType, record.OriginalFileName);
