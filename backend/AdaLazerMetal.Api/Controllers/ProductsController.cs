@@ -105,6 +105,9 @@ public class ProductsController : ControllerBase
         if (string.IsNullOrWhiteSpace(request.Name))
             return BadRequest(new { message = "Ürün adý zorunludur." });
 
+        if (request.UnitPrice <= 0)
+            return BadRequest(new { message = "Birim fiyat 0'dan büyük olmalýdýr." });
+
         if (!await _db.Companies.AnyAsync(c => c.Id == request.CompanyId))
             return NotFound(new { message = "Firma bulunamadý." });
 
@@ -169,6 +172,9 @@ public class ProductsController : ControllerBase
     {
         if (string.IsNullOrWhiteSpace(request.Name))
             return BadRequest(new { message = "Ürün adý zorunludur." });
+
+        if (request.UnitPrice <= 0)
+            return BadRequest(new { message = "Birim fiyat 0'dan büyük olmalýdýr." });
 
         var product = await _db.Products
             .Include(p => p.ProductParts)

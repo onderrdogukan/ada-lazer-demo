@@ -215,6 +215,10 @@ export class Products implements OnInit {
       this.modalError.set('Ürün adı zorunludur.');
       return;
     }
+    if (this.form.unitPrice == null || Number(this.form.unitPrice) <= 0) {
+      this.modalError.set("Birim fiyat 0'dan büyük olmalıdır.");
+      return;
+    }
 
     const validParts = this.bomRows()
       .filter(r => r.partId && r.quantityPerProduct > 0)
@@ -228,7 +232,7 @@ export class Products implements OnInit {
       customerProductCode: this.form.customerProductCode.trim() || null,
       name: this.form.name.trim(),
       description: this.form.description.trim() || null,
-      unitPrice: Number(this.form.unitPrice) || 0,
+      unitPrice: Number(this.form.unitPrice),
       imageUrl: this.form.imageUrl.trim() || null,
       parts: validParts
     };
