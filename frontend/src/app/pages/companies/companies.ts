@@ -16,7 +16,7 @@ export class Companies implements OnInit {
   private http = inject(HttpClient);
   private confirmService = inject(ConfirmService);
   private readonly apiUrl = 'https://adalazermetal.onrender.com/api';
-  private readonly geoApiUrl = '/turkiye-api';
+  private readonly geoApiUrl = 'https://turkiyeapi.dev/api/v1';
   private platformId = inject(PLATFORM_ID);
 
 
