@@ -1,39 +1,30 @@
 :host {
-  --m-card-bg: #ffffff;
-  --m-card-border: #e2e8f0;
-  --m-input-bg: #ffffff;
-  --m-input-border: #cbd5e1;
-  --m-text: #0f172a;
-  --m-text-muted: #64748b;
-  --m-divider: #e2e8f0;
-  --m-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-  --m-success-bg: rgba(16, 185, 129, 0.12);
-  --m-success-text: #059669;
-  --m-success-border: rgba(16, 185, 129, 0.3);
-  --m-error-bg: rgba(239, 68, 68, 0.1);
-  --m-error-text: #dc2626;
-  --m-error-border: rgba(239, 68, 68, 0.3);
   display: block;
-  color: var(--m-text);
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --input-border: #cbd5e1;
+  --success-bg: rgba(16, 185, 129, 0.12);
+  --success-text: #059669;
+  --success-border: rgba(16, 185, 129, 0.3);
+  --error-bg: rgba(239, 68, 68, 0.1);
+  --error-text: #dc2626;
+  --error-border: rgba(239, 68, 68, 0.3);
+  color: var(--text-main);
 }
 
-:host-context(.dark),
-:host-context(.dark-theme),
-:host-context([data-theme='dark']) {
-  --m-card-bg: #161b26;
-  --m-card-border: #263044;
-  --m-input-bg: #0f141e;
-  --m-input-border: #2d3748;
-  --m-text: #f1f5f9;
-  --m-text-muted: #94a3b8;
-  --m-divider: #263044;
-  --m-shadow: none;
-  --m-success-bg: rgba(16, 185, 129, 0.15);
-  --m-success-text: #34d399;
-  --m-success-border: rgba(16, 185, 129, 0.35);
-  --m-error-bg: rgba(239, 68, 68, 0.15);
-  --m-error-text: #f87171;
-  --m-error-border: rgba(239, 68, 68, 0.35);
+:host-context(body.dark-mode),
+:host-context(html.dark-mode) {
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border-color: #1e324d;
+  --input-border: #2a4365;
+  --success-bg: rgba(16, 185, 129, 0.15);
+  --success-text: #34d399;
+  --success-border: rgba(16, 185, 129, 0.35);
+  --error-bg: rgba(239, 68, 68, 0.15);
+  --error-text: #f87171;
+  --error-border: rgba(239, 68, 68, 0.35);
 }
 
 .page-header {
@@ -41,26 +32,25 @@
   h1 {
     margin: 0 0 0.25rem;
     font-size: 1.5rem;
-    color: var(--m-text);
+    color: var(--text-main);
   }
   p {
     margin: 0;
-    color: var(--m-text-muted);
+    color: var(--text-muted);
   }
 }
 
 .card {
-  background: var(--m-card-bg);
-  border: 1px solid var(--m-card-border);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 1.25rem;
   margin-bottom: 1.25rem;
-  box-shadow: var(--m-shadow);
-  color: var(--m-text);
+  color: var(--text-main);
 
   h3 {
     margin: 0 0 0.75rem;
-    color: var(--m-text);
+    color: var(--text-main);
   }
 }
 
@@ -79,15 +69,15 @@
   label {
     font-size: 0.85rem;
     font-weight: 500;
-    color: var(--m-text);
+    color: var(--text-main);
   }
   input[type='text'],
   input[type='number'] {
     padding: 0.6rem 0.75rem;
     border-radius: 8px;
-    border: 1px solid var(--m-input-border);
-    background: var(--m-input-bg);
-    color: var(--m-text);
+    border: 1px solid var(--input-border);
+    background: var(--bg-input);
+    color: var(--text-main);
     outline: none;
 
     &:focus {
@@ -105,7 +95,7 @@
     gap: 0.5rem;
     cursor: pointer;
     font-weight: 400;
-    color: var(--m-text);
+    color: var(--text-main);
   }
 }
 
@@ -122,13 +112,13 @@
 table {
   width: 100%;
   border-collapse: collapse;
-  color: var(--m-text);
+  color: var(--text-main);
 
   th {
     text-align: left;
     padding: 0.65rem 0.75rem;
-    border-bottom: 1px solid var(--m-divider);
-    color: var(--m-text-muted);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-muted);
     font-size: 0.82rem;
     font-weight: 600;
     white-space: nowrap;
@@ -137,8 +127,12 @@ table {
   td {
     text-align: left;
     padding: 0.65rem 0.75rem;
-    border-bottom: 1px solid var(--m-divider);
+    border-bottom: 1px solid var(--border-color);
     white-space: nowrap;
+  }
+
+  tbody tr:hover {
+    background: var(--bg-surface-hover);
   }
 }
 
@@ -153,17 +147,17 @@ table {
   font-size: 0.75rem;
   font-weight: 600;
   &.active {
-    background: var(--m-success-bg);
-    color: var(--m-success-text);
+    background: var(--success-bg);
+    color: var(--success-text);
   }
   &.inactive {
-    background: var(--m-error-bg);
-    color: var(--m-error-text);
+    background: var(--error-bg);
+    color: var(--error-text);
   }
 }
 
 .muted {
-  color: var(--m-text-muted);
+  color: var(--text-muted);
 }
 
 .alert {
@@ -171,14 +165,14 @@ table {
   border-radius: 8px;
   margin-bottom: 1rem;
   &.success {
-    background: var(--m-success-bg);
-    color: var(--m-success-text);
-    border: 1px solid var(--m-success-border);
+    background: var(--success-bg);
+    color: var(--success-text);
+    border: 1px solid var(--success-border);
   }
   &.error {
-    background: var(--m-error-bg);
-    color: var(--m-error-text);
-    border: 1px solid var(--m-error-border);
+    background: var(--error-bg);
+    color: var(--error-text);
+    border: 1px solid var(--error-border);
   }
 }
 
