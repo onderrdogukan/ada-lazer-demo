@@ -122,7 +122,12 @@
                             </button>
 
                             @if (isAdmin()) {
-                            @if (o.status === 'InQueue') {
+                            @if (o.status === 'PendingApproval') {
+                            <button type="button" class="btn-quick approve" [disabled]="saving()"
+                                (click)="quickUpdateStatus(o, 'InQueue', 0)">
+                                Onayla
+                            </button>
+                            } @else if (o.status === 'InQueue') {
                             <button type="button" class="btn-quick cutting" [disabled]="saving()"
                                 (click)="quickUpdateStatus(o, 'Cutting', 1)">
                                 Kesime Başla
@@ -216,7 +221,12 @@
                     <span>Detay</span>
                 </button>
                 @if (isAdmin()) {
-                @if (o.status === 'InQueue') {
+                @if (o.status === 'PendingApproval') {
+                <button type="button" class="btn-quick approve" [disabled]="saving()"
+                    (click)="quickUpdateStatus(o, 'InQueue', 0)">
+                    Onayla
+                </button>
+                } @else if (o.status === 'InQueue') {
                 <button type="button" class="btn-quick cutting" [disabled]="saving()"
                     (click)="quickUpdateStatus(o, 'Cutting', 1)">
                     Kesime Başla
@@ -438,6 +448,47 @@
             </div>
 
             <div class="section-box" style="margin-top: 1rem;">
+                @if (info.isDxfOrder) {
+                <div class="section-title" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span>DXF KESİM DETAYLARI</span>
+                    <button type="button" class="btn-secondary" style="padding: 0.3rem 0.65rem; font-size: 0.78rem;"
+                        (click)="downloadDxf(info)">
+                        DXF İndir
+                    </button>
+                </div>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Dosya Adı</span>
+                        <span class="info-value">{{ info.dxfFileName || '-' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Malzeme & Kalınlık</span>
+                        <span class="info-value">{{ info.dxfMaterialName || '-' }} — {{ info.dxfThicknessMm ?? '-' }} mm</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Çalışma Tipi</span>
+                        <span class="info-value">{{ info.dxfIsFason ? 'Fason (Müşteri Malzemesi)' : 'Malzeme Dahil' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Adet</span>
+                        <span class="info-value">{{ info.dxfQuantity ?? 0 }} adet</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Kesim Metrajı</span>
+                        <span class="info-value">{{ info.dxfCutLengthMeters ?? 0 }} m</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Patlatma (Delik)</span>
+                        <span class="info-value">{{ info.dxfPiercingCount ?? 0 }} adet</span>
+                    </div>
+                    @if (info.notes) {
+                    <div class="info-item full">
+                        <span class="info-label">Sipariş Notu</span>
+                        <span class="info-value">{{ info.notes }}</span>
+                    </div>
+                    }
+                </div>
+                } @else {
                 <div class="section-title">
                     <span>SİPARİŞ KALEMLERİ ({{ info.totalPartCount ?? 0 }} toplam parça)</span>
                 </div>
@@ -469,10 +520,35 @@
                     </table>
                 </div>
                 }
+                }
             </div>
+
+            @if (isAdmin() && info.status === 'PendingApproval') {
+            <div class="section-box" style="margin-top: 1rem;">
+                <div class="section-title">
+                    <span>ONAY & KESİN TUTAR</span>
+                </div>
+                <div class="field">
+                    <label>Kesin Toplam Tutar (₺)</label>
+                    <input type="number" min="0" step="0.01" [ngModel]="approveTotalAmount()"
+                        (ngModelChange)="approveTotalAmount.set($event !== '' && $event !== null ? +$event : null)"
+                        name="approveTotalAmount" placeholder="Örn: 1500.00" />
+                    <small class="muted">
+                        Onaylamadan önce fiyatı güncelleyebilirsiniz. Mevcut tahmini tutar:
+                        {{ (info.totalAmount ?? 0) | number:'1.2-2' }} ₺
+                    </small>
+                </div>
+            </div>
+            }
         </div>
 
         <div class="modal-footer">
+            @if (isAdmin() && info.status === 'PendingApproval') {
+            <button type="button" class="btn-primary-dark" [disabled]="saving()"
+                (click)="approveOrderFromModal(info)">
+                {{ saving() ? 'Onaylanıyor...' : 'Onayla ve Kuyruğa Al' }}
+            </button>
+            }
             @if (info.shipment?.id) {
             <a class="btn-primary-dark" [routerLink]="['/shipments']"
                 [queryParams]="{ shipmentId: info.shipment.id }"

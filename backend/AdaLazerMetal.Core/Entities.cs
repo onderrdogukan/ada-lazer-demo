@@ -129,6 +129,17 @@ public class Order
     public DateTime? CuttingStartedAt { get; set; }
     public int CuttingProgressPercent { get; set; } // 0 - 100
     public decimal TotalAmount { get; set; }
+    public bool IsDxfOrder { get; set; } = false;
+    public string? DxfFileName { get; set; }
+    public string? DxfStoragePath { get; set; }      // Dosya sunucuda saklanıyorsa yolu
+    public string? DxfMaterialName { get; set; }
+    public decimal? DxfThicknessMm { get; set; }
+    public bool? DxfIsFason { get; set; }
+    public int? DxfQuantity { get; set; }
+    public decimal? DxfCutLengthMeters { get; set; }
+    public int? DxfPiercingCount { get; set; }
+    public decimal? DxfEstimatedWeightKg { get; set; }
+    public string? Notes { get; set; }
 
     public int CreatedByUserId { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -211,6 +222,20 @@ public class MaterialPriceRule
     public decimal MinSetupFee { get; set; } = 0m;           // Minimum kurulum/işlem ücreti
     public bool IsActive { get; set; } = true;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+}
+
+public class Notification
+{
+    public int Id { get; set; }
+    public int UserId { get; set; }
+    public User User { get; set; } = null!;
+
+    public int? OrderId { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string Subtitle { get; set; } = string.Empty;
+    public string Type { get; set; } = "pending"; // "pending" | "approved" | "info"
+    public bool IsRead { get; set; } = false;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
 public sealed record ChangePasswordRequest(

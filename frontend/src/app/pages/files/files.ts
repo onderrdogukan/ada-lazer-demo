@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Component, OnInit, computed, inject, signal, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -33,7 +34,7 @@ export interface CompanyOption {
 export class Files implements OnInit {
   private http = inject(HttpClient);
   private auth = inject(AuthService);
-  private apiUrl = 'https://adalazermetal.onrender.com/api';
+  private apiUrl = environment.apiUrl;
   private confirmService = inject(ConfirmService);
   private platformId = inject(PLATFORM_ID);
 

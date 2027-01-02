@@ -20,6 +20,7 @@ public class AppDbContext : DbContext
     public DbSet<LedgerTransaction> LedgerTransactions => Set<LedgerTransaction>();
     public DbSet<AppFile> Files => Set<AppFile>();
     public DbSet<MaterialPriceRule> MaterialPriceRules => Set<MaterialPriceRule>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

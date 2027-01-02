@@ -1,3 +1,4 @@
+import { environment } from '../../environments/environment';
 import { Injectable, inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -49,7 +50,7 @@ export class AuthService {
   private router = inject(Router);
   private platformId = inject(PLATFORM_ID);
 
-  private readonly apiUrl = 'https://adalazermetal.onrender.com/api';
+  private readonly apiUrl = environment.apiUrl;
   private readonly tokenKey = 'alm_token';
   private readonly userKey = 'alm_user';
 

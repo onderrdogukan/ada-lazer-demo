@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Component, OnInit, inject, signal, computed, HostListener, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -18,7 +19,7 @@ export class Ledger implements OnInit {
   private confirmService = inject(ConfirmService);
   private platformId = inject(PLATFORM_ID);
   auth = inject(AuthService);
-  private readonly apiUrl = 'https://adalazermetal.onrender.com/api';
+  private readonly apiUrl = environment.apiUrl;
 
   user = signal(this.auth.getUser());
   isAdmin = computed(() => this.user()?.role === 'Admin');

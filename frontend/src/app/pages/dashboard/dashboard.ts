@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Component, OnInit, inject, signal, computed, HostListener, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -29,7 +30,7 @@ export class Dashboard implements OnInit {
   selectedOrderInfo = signal<any | null>(null);
   ledger = signal<{ totalDebit: number; totalCredit: number; balance: number } | null>(null);
 
-  private readonly apiUrl = 'https://adalazermetal.onrender.com/api';
+  private readonly apiUrl = environment.apiUrl;
   private platformId = inject(PLATFORM_ID);
 
 

@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Component, OnInit, inject, signal, computed, HostListener, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -15,7 +16,7 @@ import { ConfirmService } from '../../services/confirm.service';
 export class Companies implements OnInit {
   private http = inject(HttpClient);
   private confirmService = inject(ConfirmService);
-  private readonly apiUrl = 'https://adalazermetal.onrender.com/api';
+  private readonly apiUrl = environment.apiUrl;
   private readonly geoApiUrl = '/turkiye-api';
   private platformId = inject(PLATFORM_ID);
 

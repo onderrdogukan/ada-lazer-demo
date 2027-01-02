@@ -1,127 +1,304 @@
 <div class="page-header">
   <div>
-    <h1>Fiyat Parametreleri</h1>
-    <p>DXF otomatik teklif hesaplamasında kullanılacak malzeme, kalınlık, fire ve kesim ücretlerini yönetin.</p>
+    <h2>Fiyat Parametreleri</h2>
+    <p class="subtitle">
+      DXF otomatik teklif hesaplamasında kullanılacak malzeme, kalınlık, fire ve kesim ücretlerini yönetin.
+    </p>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn-icon-refresh" (click)="loadRules()" [disabled]="loading()" title="Yenile"
+      aria-label="Yenile">
+      <svg [class.spin]="loading()" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+        <polyline points="21 3 21 9 15 9"></polyline>
+      </svg>
+    </button>
+    <button type="button" class="btn-primary" (click)="openModal()">+ Yeni Kural Ekle</button>
   </div>
 </div>
 
 @if (message()) {
-  <div class="alert success">{{ message() }}</div>
+<div class="alert success">{{ message() }}</div>
 }
 @if (error()) {
-  <div class="alert error">{{ error() }}</div>
+<div class="alert error">{{ error() }}</div>
 }
 
-<div class="card form-card">
-  <h3>{{ editingId() ? 'Kuralı Güncelle' : 'Yeni Fiyat Kuralı Ekle' }}</h3>
-
-  <form (ngSubmit)="save()" class="grid-form">
-    <div class="field">
-      <label>Malzeme Adı</label>
-      <input type="text" [(ngModel)]="form.materialName" name="materialName" placeholder="Örn: DKP, Paslanmaz, Alüminyum" required />
+<section class="panel">
+  <div class="table-toolbar">
+    <div class="toolbar-title">
+      <strong>Kayıtlı Kurallar</strong>
+      <span>({{ filteredRules().length }} / {{ totalCount() }} kural)</span>
     </div>
 
-    <div class="field">
-      <label>Kalınlık (mm)</label>
-      <input type="number" step="0.1" min="0.1" [(ngModel)]="form.thicknessMm" name="thicknessMm" required />
-    </div>
+    <div class="toolbar-controls">
+      <div class="filter-pills">
+        <button type="button" [class.active]="statusFilter() === 'all'" (click)="statusFilter.set('all')">
+          <span>Tümü</span>
+          <span class="pill-count">{{ totalCount() }}</span>
+        </button>
+        <button type="button" [class.active]="statusFilter() === 'active'" (click)="statusFilter.set('active')">
+          <span class="dot ok"></span>
+          <span>Aktif</span>
+          <span class="pill-count">{{ activeCount() }}</span>
+        </button>
+        <button type="button" [class.active]="statusFilter() === 'passive'" (click)="statusFilter.set('passive')">
+          <span class="dot out"></span>
+          <span>Pasif</span>
+          <span class="pill-count">{{ passiveCount() }}</span>
+        </button>
+      </div>
 
-    <div class="field">
-      <label>Yoğunluk (g/cm³)</label>
-      <input type="number" step="0.01" min="0.1" [(ngModel)]="form.density" name="density" required />
+      <div class="search-box">
+        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" placeholder="Malzeme veya kalınlık ara..." [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)" />
+      </div>
     </div>
-
-    <div class="field">
-      <label>Malzeme Kg Fiyatı (₺/kg)</label>
-      <input type="number" step="0.01" min="0" [(ngModel)]="form.materialPricePerKg" name="materialPricePerKg" />
-    </div>
-
-    <div class="field">
-      <label>Kesim Ücreti (₺/m)</label>
-      <input type="number" step="0.01" min="0" [(ngModel)]="form.cuttingPricePerMeter" name="cuttingPricePerMeter" />
-    </div>
-
-    <div class="field">
-      <label>Patlatma Ücreti (₺/adet)</label>
-      <input type="number" step="0.01" min="0" [(ngModel)]="form.piercingPrice" name="piercingPrice" />
-    </div>
-
-    <div class="field">
-      <label>Fire Oranı (%)</label>
-      <input type="number" step="1" min="0" [(ngModel)]="form.scrapFactorPercent" name="scrapFactorPercent" />
-    </div>
-
-    <div class="field">
-      <label>Min. Kurulum Ücreti (₺)</label>
-      <input type="number" step="0.01" min="0" [(ngModel)]="form.minSetupFee" name="minSetupFee" />
-    </div>
-
-    <div class="field checkbox-field">
-      <label>
-        <input type="checkbox" [(ngModel)]="form.isActive" name="isActive" />
-        Aktif (Müşteri ekranında görünsün)
-      </label>
-    </div>
-
-    <div class="actions">
-      <button type="submit" class="btn primary" [disabled]="saving()">
-        {{ saving() ? 'Kaydediliyor...' : (editingId() ? 'Güncelle' : 'Kaydet') }}
-      </button>
-      @if (editingId()) {
-        <button type="button" class="btn secondary" (click)="resetForm()">Vazgeç</button>
-      }
-    </div>
-  </form>
-</div>
-
-<div class="card">
-  <h3>Kayıtlı Kurallar ({{ rules().length }})</h3>
+  </div>
 
   @if (loading()) {
-    <p>Yükleniyor...</p>
-  } @else if (rules().length === 0) {
-    <p class="muted">Henüz fiyat kuralı eklenmemiş.</p>
+  <p class="muted">Yükleniyor...</p>
   } @else {
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Malzeme</th>
-            <th>Kalınlık</th>
-            <th>Yoğunluk</th>
-            <th>Kg Fiyatı</th>
-            <th>Kesim (₺/m)</th>
-            <th>Patlatma</th>
-            <th>Fire</th>
-            <th>Min. Ücret</th>
-            <th>Durum</th>
-            <th>İşlem</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (r of rules(); track r.id) {
-            <tr>
-              <td><strong>{{ r.materialName }}</strong></td>
-              <td>{{ r.thicknessMm }} mm</td>
-              <td>{{ r.density }}</td>
-              <td>{{ r.materialPricePerKg | number:'1.2-2' }} ₺</td>
-              <td>{{ r.cuttingPricePerMeter | number:'1.2-2' }} ₺</td>
-              <td>{{ r.piercingPrice | number:'1.2-2' }} ₺</td>
-              <td>%{{ r.scrapFactorPercent }}</td>
-              <td>{{ r.minSetupFee | number:'1.2-2' }} ₺</td>
-              <td>
-                <span class="badge" [class.active]="r.isActive" [class.inactive]="!r.isActive">
-                  {{ r.isActive ? 'Aktif' : 'Pasif' }}
-                </span>
-              </td>
-              <td class="row-actions">
-                <button type="button" class="btn sm secondary" (click)="edit(r)">Düzenle</button>
-                <button type="button" class="btn sm danger" (click)="delete(r)">Sil</button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+  <!-- MASAÜSTÜ TABLO GÖRÜNÜMÜ -->
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Malzeme</th>
+          <th>Kalınlık</th>
+          <th>Yoğunluk</th>
+          <th>Kg Fiyatı</th>
+          <th>Kesim (₺/m)</th>
+          <th>Patlatma</th>
+          <th>Fire</th>
+          <th>Min. Ücret</th>
+          <th>Durum</th>
+          <th class="col-actions">İşlem</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of filteredRules(); track r.id) {
+        <tr>
+          <td>
+            <div class="profile-cell">
+              <strong class="profile-name">{{ r.materialName }}</strong>
+              <span class="profile-code">{{ r.thicknessMm }} mm</span>
+            </div>
+          </td>
+          <td>{{ r.thicknessMm }} mm</td>
+          <td>{{ r.density }}</td>
+          <td>{{ r.materialPricePerKg | number:'1.2-2' }} ₺</td>
+          <td>{{ r.cuttingPricePerMeter | number:'1.2-2' }} ₺</td>
+          <td>{{ r.piercingPrice | number:'1.2-2' }} ₺</td>
+          <td>%{{ r.scrapFactorPercent }}</td>
+          <td>{{ r.minSetupFee | number:'1.2-2' }} ₺</td>
+          <td>
+            <span class="badge" [class.ok]="r.isActive" [class.danger]="!r.isActive">
+              {{ r.isActive ? 'Aktif' : 'Pasif' }}
+            </span>
+          </td>
+          <td class="col-actions">
+            <div class="action-btns">
+              <button type="button" class="btn-icon-action edit" title="Düzenle" (click)="openEditModal(r)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                </svg>
+                <span>Düzenle</span>
+              </button>
+              <button type="button" class="btn-icon-action delete" title="Sil" (click)="deleteRule(r.id)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 6h18"></path>
+                  <path d="M8 6V4h8v2"></path>
+                  <path d="M19 6l-1 14H6L5 6"></path>
+                  <path d="M10 11v6"></path>
+                  <path d="M14 11v6"></path>
+                </svg>
+                <span>Sil</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="10" class="empty">Kayıtlı fiyat kuralı bulunamadı.</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- MOBİL KART GÖRÜNÜMÜ -->
+  <div class="mobile-card-list">
+    @for (r of filteredRules(); track r.id) {
+    <div class="mobile-card">
+      <div class="mobile-card-header">
+        <div class="profile-cell">
+          <strong class="profile-name">{{ r.materialName }}</strong>
+          <span class="profile-code">{{ r.thicknessMm }} mm • Yoğunluk: {{ r.density }}</span>
+        </div>
+        <span class="badge" [class.ok]="r.isActive" [class.danger]="!r.isActive">
+          {{ r.isActive ? 'Aktif' : 'Pasif' }}
+        </span>
+      </div>
+
+      <div class="mobile-card-stats">
+        <div class="stat-item highlight">
+          <span class="stat-label">Kg Fiyatı</span>
+          <span class="stat-val">{{ r.materialPricePerKg | number:'1.2-2' }} ₺</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Kesim (₺/m)</span>
+          <span class="stat-val">{{ r.cuttingPricePerMeter | number:'1.2-2' }} ₺</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Patlatma</span>
+          <span class="stat-val">{{ r.piercingPrice | number:'1.2-2' }} ₺</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Fire</span>
+          <span class="stat-val">%{{ r.scrapFactorPercent }}</span>
+        </div>
+        <div class="stat-item" style="grid-column: span 2;">
+          <span class="stat-label">Min. Kurulum Ücreti</span>
+          <span class="stat-val">{{ r.minSetupFee | number:'1.2-2' }} ₺</span>
+        </div>
+      </div>
+
+      <div class="mobile-card-footer">
+        <button type="button" class="btn-icon-action edit" (click)="openEditModal(r)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+          </svg>
+          <span>Düzenle</span>
+        </button>
+        <button type="button" class="btn-icon-action delete" (click)="deleteRule(r.id)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"></path>
+            <path d="M8 6V4h8v2"></path>
+            <path d="M19 6l-1 14H6L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+          </svg>
+          <span>Sil</span>
+        </button>
+      </div>
     </div>
+    } @empty {
+    <div class="empty">Kayıtlı fiyat kuralı bulunamadı.</div>
+    }
+  </div>
   }
+</section>
+
+<!-- EKLEME / DÜZENLEME MODALI -->
+@if (isModalOpen()) {
+<div class="modal-backdrop" (click)="closeModal()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header dark">
+      <h3>{{ editingId() ? 'Fiyat Kuralı Düzenle' : 'Yeni Fiyat Kuralı Ekle' }}</h3>
+      <button class="close-btn light" type="button" (click)="closeModal()">×</button>
+    </div>
+
+    <form (ngSubmit)="saveRule()">
+      <div class="modal-body">
+        <div class="section-box">
+          <div class="section-title">
+            <span class="step-badge">1</span>
+            <span>MALZEME BİLGİLERİ</span>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label>Malzeme Adı *</label>
+              <ng-select [items]="materialOptions()" placeholder="Malzeme seçiniz veya yazınız" [searchable]="true"
+                [clearable]="true" [addTag]="true" addTagText="Yeni malzeme ekle:"
+                notFoundText="Bulunamadı, yazıp Enter'a basın" [ngModel]="form.materialName || null"
+                (ngModelChange)="onMaterialChange($event)" name="materialName">
+              </ng-select>
+            </div>
+            <div class="field">
+              <label>Kalınlık (mm) *</label>
+              <input type="number" step="0.1" min="0.1" [(ngModel)]="form.thicknessMm" name="thicknessMm" />
+            </div>
+            <div class="field">
+              <label>Yoğunluk (g/cm³) *</label>
+              <input type="number" step="0.01" min="0.1" [(ngModel)]="form.density" name="density" />
+            </div>
+          </div>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">
+            <span class="step-badge">2</span>
+            <span>FİYATLANDIRMA & FİRE PARAMETRELERİ</span>
+          </div>
+
+          <div class="grid-3" style="margin-bottom: 0.75rem;">
+            <div class="field">
+              <label>Malzeme Kg Fiyatı (₺/kg)</label>
+              <input type="number" step="0.01" min="0" [(ngModel)]="form.materialPricePerKg"
+                name="materialPricePerKg" />
+            </div>
+            <div class="field">
+              <label>Kesim Ücreti (₺/m)</label>
+              <input type="number" step="0.01" min="0" [(ngModel)]="form.cuttingPricePerMeter"
+                name="cuttingPricePerMeter" />
+            </div>
+            <div class="field">
+              <label>Patlatma Ücreti (₺/adet)</label>
+              <input type="number" step="0.01" min="0" [(ngModel)]="form.piercingPrice" name="piercingPrice" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom: 0;">
+            <div class="field">
+              <label>Fire Oranı (%)</label>
+              <input type="number" step="0.1" min="0" [(ngModel)]="form.scrapFactorPercent" name="scrapFactorPercent" />
+            </div>
+            <div class="field">
+              <label>Min. Kurulum Ücreti (₺)</label>
+              <input type="number" step="0.01" min="0" [(ngModel)]="form.minSetupFee" name="minSetupFee" />
+            </div>
+          </div>
+        </div>
+
+        <label class="checkbox-toggle">
+          <input type="checkbox" [(ngModel)]="form.isActive" name="isActive" />
+          <span>Aktif (Müşteri DXF teklif ekranında görünsün)</span>
+        </label>
+      </div>
+
+      @if (modalError()) {
+      <div class="modal-error-bar" role="alert">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>{{ modalError() }}</span>
+      </div>
+      }
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" (click)="closeModal()">İptal</button>
+        <button type="submit" class="btn-primary-dark" [disabled]="saving()">
+          {{ saving() ? 'Kaydediliyor...' : (editingId() ? 'Güncelle' : 'Kaydet') }}
+        </button>
+      </div>
+    </form>
+  </div>
 </div>
+}

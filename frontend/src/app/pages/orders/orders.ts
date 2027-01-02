@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Component, OnInit, OnDestroy, inject, signal, computed, HostListener, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -6,7 +7,6 @@ import { RouterLink } from '@angular/router';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AuthService } from '../../services/auth.service';
 import { ConfirmService } from '../../services/confirm.service';
-
 
 interface OrderItemRow {
   productId: number | null;
@@ -24,9 +24,8 @@ export class Orders implements OnInit, OnDestroy {
   private http = inject(HttpClient);
   private confirmService = inject(ConfirmService);
   auth = inject(AuthService);
-  private readonly apiUrl = 'https://adalazermetal.onrender.com/api';
+  private readonly apiUrl = environment.apiUrl;
   private platformId = inject(PLATFORM_ID);
-
 
   user = signal(this.auth.getUser());
   isAdmin = computed(() => this.user()?.role === 'Admin');
@@ -57,6 +56,7 @@ export class Orders implements OnInit, OnDestroy {
 
   selectedOrderInfo = signal<any | null>(null);
   statusTargetOrder = signal<any | null>(null);
+  approveTotalAmount = signal<number | null>(null);
 
   searchQuery = signal('');
   filterCompanyId = signal<number | null>(null);
@@ -73,6 +73,7 @@ export class Orders implements OnInit, OnDestroy {
   };
 
   readonly statusOptions = [
+    { value: 'PendingApproval', label: 'Onay Bekliyor' },
     { value: 'InQueue', label: 'Sırada (Kuyrukta)' },
     { value: 'Cutting', label: 'Kesimde' },
     { value: 'Completed', label: 'Tamamlandı' },
@@ -115,7 +116,7 @@ export class Orders implements OnInit, OnDestroy {
       }
       this.progressTimer = setInterval(() => {
         this.now.set(Date.now());
-      }, 15000); // her 15 saniyede bir canlı güncelle
+      }, 15000);
     }
   }
 
@@ -180,10 +181,12 @@ export class Orders implements OnInit, OnDestroy {
 
   openInfoModal(o: any): void {
     this.selectedOrderInfo.set(o);
+    this.approveTotalAmount.set(o.totalAmount ?? 0);
   }
 
   closeInfoModal(): void {
     this.selectedOrderInfo.set(null);
+    this.approveTotalAmount.set(null);
   }
 
   openStatusModal(o: any): void {
@@ -362,6 +365,54 @@ export class Orders implements OnInit, OnDestroy {
     });
   }
 
+  approveOrderFromModal(order: any): void {
+    const customAmount = this.approveTotalAmount();
+    if (customAmount !== null && customAmount < 0) {
+      this.error.set('Tutar 0\'dan küçük olamaz.');
+      return;
+    }
+
+    this.saving.set(true);
+    this.error.set('');
+
+    const payload: any = {
+      status: 'InQueue',
+      cuttingProgressPercent: 0
+    };
+    if (this.isAdmin() && customAmount !== null) {
+      payload.totalAmount = Number(customAmount);
+    }
+
+    this.http.patch<any>(`${this.apiUrl}/orders/${order.id}/status`, payload).subscribe({
+      next: (res) => {
+        this.saving.set(false);
+        this.closeInfoModal();
+        this.message.set(res?.message || `${order.orderNo} onaylandı ve üretim kuyruğuna alındı.`);
+        this.loadOrders();
+      },
+      error: (err) => {
+        this.saving.set(false);
+        this.error.set(err.error?.message || 'Sipariş onaylanamadı.');
+      }
+    });
+  }
+
+  downloadDxf(order: any): void {
+    this.http.get(`${this.apiUrl}/orders/${order.id}/dxf`, { responseType: 'blob' }).subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = order.dxfFileName || `${order.orderNo}.dxf`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+      },
+      error: (err) => {
+        this.error.set(err.error?.message || 'DXF dosyası indirilemedi.');
+      }
+    });
+  }
+
   async deleteOrder(o: any): Promise<void> {
     const ok = await this.confirmService.confirm({
       title: 'Siparişi Sil',
@@ -385,7 +436,7 @@ export class Orders implements OnInit, OnDestroy {
 
   getAutoProgress(o: any): number {
     if (o.status === 'Completed' || o.status === 'Shipped') return 100;
-    if (o.status === 'InQueue') return 0;
+    if (o.status === 'InQueue' || o.status === 'PendingApproval') return 0;
 
     if (o.status === 'Cutting' && o.cuttingStartedAt && o.estimatedDurationSeconds > 0) {
       const startedMs = new Date(o.cuttingStartedAt).getTime();
@@ -399,6 +450,7 @@ export class Orders implements OnInit, OnDestroy {
 
   getStatusLabel(status: string): string {
     switch (status) {
+      case 'PendingApproval': return 'Onay Bekliyor';
       case 'InQueue': return 'Sırada';
       case 'Cutting': return 'Kesimde';
       case 'Completed': return 'Tamamlandı';
@@ -409,6 +461,7 @@ export class Orders implements OnInit, OnDestroy {
 
   getStatusClass(status: string): string {
     switch (status) {
+      case 'PendingApproval': return 'pending';
       case 'InQueue': return 'queue';
       case 'Cutting': return 'cutting';
       case 'Completed': return 'ok';

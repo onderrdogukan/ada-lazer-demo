@@ -103,8 +103,8 @@ public class ShipmentsController : ControllerBase
                 s.NetWeightKg,
                 s.PdfUrl,
                 s.ShippedAt,
-                Items = s.Order.Items.Select(i =>new
-                { 
+                Items = s.Order.Items.Select(i => new
+                {
                     i.ProductId,
                     i.Product.InternalCode,
                     i.Product.Name,
@@ -117,7 +117,7 @@ public class ShipmentsController : ControllerBase
         return Ok(shipments);
     }
 
-    // Yeni sevkiyat oluştur (Sadece Admin - Siparişi otomatik Shipped yapar ve Cariye borç yazar)
+    // Yeni sevkiyat oluştur (Sadece Admin - Siparişi Shipped yapar, Cariye borç yazar, müşteriye bildirim gönderir)
     [HttpPost]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create([FromBody] CreateShipmentRequest request)
@@ -151,26 +151,51 @@ public class ShipmentsController : ControllerBase
 
         _db.Shipments.Add(shipment);
 
-        // Sipariş tutarı 0'dan büyükse cari hesaba otomatik borç (Invoice) kaydı düş
+        // Sipariş tutarı > 0 ise ve bu sipariş için daha önce sevkiyat borcu yazılmadıysa cariye borç düş
         string? ledgerRefNo = null;
         if (order.TotalAmount > 0)
         {
-            ledgerRefNo = await GenerateNextLedgerRefNoAsync();
+            var alreadyBilled = await _db.LedgerTransactions.AnyAsync(t =>
+                t.CompanyId == order.CompanyId &&
+                t.Type == LedgerTransactionType.Invoice &&
+                t.Description != null &&
+                t.Description.Contains(order.OrderNo));
 
-            var ledgerTx = new LedgerTransaction
+            if (!alreadyBilled)
             {
-                CompanyId = order.CompanyId,
-                Type = LedgerTransactionType.Invoice,
-                ReferenceNo = ledgerRefNo,
-                PaymentMethod = null,
-                Description = $"{order.OrderNo} nolu sipariş sevkiyatı ({shipmentNo})",
-                Debit = order.TotalAmount,
-                Credit = 0,
-                SubtotalExclVat = null,
-                TransactionDate = DateTime.UtcNow
-            };
+                ledgerRefNo = await GenerateNextLedgerRefNoAsync();
 
-            _db.LedgerTransactions.Add(ledgerTx);
+                _db.LedgerTransactions.Add(new LedgerTransaction
+                {
+                    CompanyId = order.CompanyId,
+                    Type = LedgerTransactionType.Invoice,
+                    ReferenceNo = ledgerRefNo,
+                    PaymentMethod = null,
+                    Description = $"{order.OrderNo} nolu sipariş sevkiyatı ({shipmentNo})",
+                    Debit = order.TotalAmount,
+                    Credit = 0,
+                    SubtotalExclVat = null,
+                    TransactionDate = DateTime.UtcNow
+                });
+            }
+        }
+
+        // Müşteriye "Sevk Edildi" bildirimi bırak
+        var customerIds = await _db.Users
+            .Where(u => u.CompanyId == order.CompanyId && u.IsActive)
+            .Select(u => u.Id)
+            .ToListAsync();
+
+        foreach (var cid in customerIds)
+        {
+            _db.Notifications.Add(new Notification
+            {
+                UserId = cid,
+                OrderId = order.Id,
+                Title = $"{order.OrderNo} sevk edildi",
+                Subtitle = $"Sevkiyat No: {shipmentNo} • {request.NetWeightKg:0.##} kg",
+                Type = "info"
+            });
         }
 
         await _db.SaveChangesAsync();
@@ -188,18 +213,39 @@ public class ShipmentsController : ControllerBase
         });
     }
 
-    // Sevkiyat sil (Sadece Admin)
+    // Sevkiyat sil (Sadece Admin - İlgili cari borcu temizler ve siparişi Completed'a geri çeker)
     [HttpDelete("{id:int}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
-        var shipment = await _db.Shipments.FirstOrDefaultAsync(s => s.Id == id);
+        var shipment = await _db.Shipments
+            .Include(s => s.Order)
+            .FirstOrDefaultAsync(s => s.Id == id);
+
         if (shipment == null)
             return NotFound(new { message = "Sevkiyat bulunamadı." });
+
+        // Bu sevkiyattan doğan otomatik cari borç kaydı varsa temizle
+        var relatedLedger = await _db.LedgerTransactions
+            .Where(t =>
+                t.CompanyId == shipment.CompanyId &&
+                t.Type == LedgerTransactionType.Invoice &&
+                t.Description != null &&
+                t.Description.Contains(shipment.ShipmentNo))
+            .ToListAsync();
+
+        if (relatedLedger.Count > 0)
+            _db.LedgerTransactions.RemoveRange(relatedLedger);
+
+        if (shipment.Order != null && shipment.Order.Status == OrderStatus.Shipped)
+        {
+            shipment.Order.Status = OrderStatus.Completed;
+            shipment.Order.CuttingProgressPercent = 100;
+        }
 
         _db.Shipments.Remove(shipment);
         await _db.SaveChangesAsync();
 
-        return Ok(new { message = $"Sevkiyat silindi ({shipment.ShipmentNo})." });
+        return Ok(new { message = $"Sevkiyat silindi ({shipment.ShipmentNo}), ilgili cari borç temizlendi." });
     }
 }

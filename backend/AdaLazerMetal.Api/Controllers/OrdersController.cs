@@ -1,4 +1,5 @@
-﻿using AdaLazerMetal.Core;
+﻿using AdaLazerMetal.Api.Services;
+using AdaLazerMetal.Core;
 using AdaLazerMetal.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,23 +13,37 @@ namespace AdaLazerMetal.Api.Controllers;
 public class OrdersController : ControllerBase
 {
     private readonly AppDbContext _db;
+    private readonly DxfAnalyzerService _dxfAnalyzer;
 
-    public OrdersController(AppDbContext db)
+    public OrdersController(AppDbContext db, DxfAnalyzerService dxfAnalyzer)
     {
         _db = db;
+        _dxfAnalyzer = dxfAnalyzer;
     }
 
     public record OrderItemRequest(int ProductId, int Quantity);
 
     public record CreateOrderRequest(
-        int? CompanyId, // Admin gönderir, Customer kendi token'ından alınır
+        int? CompanyId,
         List<OrderItemRequest>? Items
     );
 
     public record UpdateOrderStatusRequest(
         OrderStatus Status,
-        int? CuttingProgressPercent
+        int? CuttingProgressPercent,
+        decimal? TotalAmount = null
     );
+
+    public class CreateDxfOrderForm
+    {
+        public IFormFile File { get; set; } = null!;
+        public int MaterialPriceRuleId { get; set; }
+        public int Quantity { get; set; } = 1;
+        public bool IsFason { get; set; } = false;
+        public string? Notes { get; set; }
+        public int? CompanyId { get; set; }
+        public decimal? OverrideTotalAmount { get; set; }
+    }
 
     private int? GetCurrentCompanyId()
     {
@@ -79,7 +94,6 @@ public class OrdersController : ControllerBase
         }
     }
 
-    // Siparişleri ve kuyruk bilgilerini listele (Firma sadece kendininkini görür)
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] int? companyId)
     {
@@ -120,18 +134,30 @@ public class OrdersController : ControllerBase
                 o.CuttingStartedAt,
                 o.CreatedAt,
                 o.TotalAmount,
-                TotalQuantity = o.Items.Sum(i => i.Quantity),
-                TotalPartCount = o.Items.Sum(i => i.TotalPartCount),
-                EstimatedWeightKg = Math.Round(
-                    o.Items.Sum(i =>
-                        i.Quantity * i.Product.ProductParts.Sum(pp =>
-                            pp.QuantityPerProduct * (
-                                pp.Part != null && pp.Part.Profile != null && pp.Part.Profile.LengthMm > 0
-                                    ? (pp.Part.Profile.UnitWeightKg / pp.Part.Profile.LengthMm) * pp.Part.LengthMm
-                                    : 0m
+                o.IsDxfOrder,
+                o.DxfFileName,
+                o.DxfMaterialName,
+                o.DxfThicknessMm,
+                o.DxfIsFason,
+                o.DxfQuantity,
+                o.DxfCutLengthMeters,
+                o.DxfPiercingCount,
+                o.DxfEstimatedWeightKg,
+                o.Notes,
+                TotalQuantity = o.IsDxfOrder ? (o.DxfQuantity ?? 0) : o.Items.Sum(i => i.Quantity),
+                TotalPartCount = o.IsDxfOrder ? (o.DxfQuantity ?? 0) : o.Items.Sum(i => i.TotalPartCount),
+                EstimatedWeightKg = o.IsDxfOrder
+                    ? Math.Round((o.DxfEstimatedWeightKg ?? 0m) * (o.DxfQuantity ?? 1), 2)
+                    : Math.Round(
+                        o.Items.Sum(i =>
+                            i.Quantity * i.Product.ProductParts.Sum(pp =>
+                                pp.QuantityPerProduct * (
+                                    pp.Part != null && pp.Part.Profile != null && pp.Part.Profile.LengthMm > 0
+                                        ? (pp.Part.Profile.UnitWeightKg / pp.Part.Profile.LengthMm) * pp.Part.LengthMm
+                                        : 0m
+                                )
                             )
-                        )
-                    ), 2),
+                        ), 2),
                 Shipment = _db.Shipments
                     .AsNoTracking()
                     .Where(s => s.OrderId == o.Id)
@@ -161,7 +187,6 @@ public class OrdersController : ControllerBase
         return Ok(orders);
     }
 
-    // Yeni sipariş oluştur (Admin veya Customer)
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateOrderRequest request)
     {
@@ -225,7 +250,6 @@ public class OrdersController : ControllerBase
             var itemTotalParts = partsPerProduct * item.Quantity;
             totalParts += itemTotalParts;
 
-            // Sipariş anındaki parça fiyatlarını kilitle (snapshot)
             var unitPrice = product.ProductParts.Sum(pp => pp.QuantityPerProduct * (pp.Part?.UnitPrice ?? 0m));
             var lineTotal = unitPrice * item.Quantity;
             orderTotal += lineTotal;
@@ -241,11 +265,8 @@ public class OrdersController : ControllerBase
         }
 
         order.TotalAmount = orderTotal;
-
-        // Kesim süresi tahmini: parça başına 30 saniye (en az 5 dk)
         order.EstimatedDurationSeconds = Math.Max(300, totalParts * 30);
 
-        // Aktif kuyruğun sonuna ekle
         var activeQueue = await _db.Orders
             .Where(o => o.Status == OrderStatus.InQueue || o.Status == OrderStatus.Cutting)
             .OrderByDescending(o => o.QueuePosition)
@@ -274,7 +295,164 @@ public class OrdersController : ControllerBase
         });
     }
 
-    // Sipariş durumunu ve kesim yüzdesini güncelle (Sadece Admin)
+    [HttpPost("dxf")]
+    [RequestSizeLimit(20_000_000)]
+    public async Task<IActionResult> CreateDxfOrder([FromForm] CreateDxfOrderForm form)
+    {
+        if (form.File == null || form.File.Length == 0)
+            return BadRequest(new { message = "Lütfen bir .dxf dosyası seçiniz." });
+
+        if (!Path.GetExtension(form.File.FileName).Equals(".dxf", StringComparison.OrdinalIgnoreCase))
+            return BadRequest(new { message = "Sadece .dxf uzantılı dosyalar kabul edilmektedir." });
+
+        if (form.Quantity <= 0)
+            return BadRequest(new { message = "Adet 0'dan büyük olmalıdır." });
+
+        var isCustomer = User.IsInRole("Customer");
+        int targetCompanyId;
+        if (isCustomer)
+        {
+            var myCompanyId = GetCurrentCompanyId();
+            if (myCompanyId == null) return Forbid();
+            targetCompanyId = myCompanyId.Value;
+        }
+        else
+        {
+            if (!form.CompanyId.HasValue)
+                return BadRequest(new { message = "Lütfen bir firma seçiniz." });
+            targetCompanyId = form.CompanyId.Value;
+        }
+
+        if (!await _db.Companies.AnyAsync(c => c.Id == targetCompanyId))
+            return NotFound(new { message = "Firma bulunamadı." });
+
+        var rule = await _db.MaterialPriceRules
+            .AsNoTracking()
+            .FirstOrDefaultAsync(r => r.Id == form.MaterialPriceRuleId && r.IsActive);
+
+        if (rule == null)
+            return NotFound(new { message = "Seçilen malzeme fiyat kuralı bulunamadı veya pasif." });
+
+        var uploadsDir = Path.Combine(Directory.GetCurrentDirectory(), "uploads", "dxf");
+        Directory.CreateDirectory(uploadsDir);
+        var safeFileName = $"{Guid.NewGuid():N}_{Path.GetFileName(form.File.FileName)}";
+        var fullPath = Path.Combine(uploadsDir, safeFileName);
+
+        await using (var fs = new FileStream(fullPath, FileMode.Create))
+        {
+            await form.File.CopyToAsync(fs);
+        }
+
+        await using var readStream = System.IO.File.OpenRead(fullPath);
+        var analysis = _dxfAnalyzer.Analyze(readStream);
+
+        var widthMm = Convert.ToDecimal(analysis.WidthMm);
+        var heightMm = Convert.ToDecimal(analysis.HeightMm);
+        var cutLengthMeters = Convert.ToDecimal(analysis.TotalCutLengthMm) / 1000m;
+
+        var weightKg = (widthMm / 1000m) * (heightMm / 1000m) * (rule.ThicknessMm / 1000m) * (rule.Density * 1000m);
+        var scrapMultiplier = 1m + (rule.ScrapFactorPercent / 100m);
+        var materialCost = form.IsFason ? 0m : weightKg * rule.MaterialPricePerKg * scrapMultiplier;
+        var cuttingCost = cutLengthMeters * rule.CuttingPricePerMeter;
+        var piercingCost = analysis.PiercingCount * rule.PiercingPrice;
+        var unitPrice = materialCost + cuttingCost + piercingCost;
+        var totalEstimated = (unitPrice * form.Quantity) + rule.MinSetupFee;
+
+        var finalAmount = (!isCustomer && form.OverrideTotalAmount.HasValue && form.OverrideTotalAmount.Value >= 0)
+            ? Math.Round(form.OverrideTotalAmount.Value, 2)
+            : Math.Round(totalEstimated, 2);
+
+        var orderNo = await GenerateNextOrderNoAsync();
+        var order = new Order
+        {
+            CompanyId = targetCompanyId,
+            OrderNo = orderNo,
+            Status = isCustomer ? OrderStatus.PendingApproval : OrderStatus.InQueue,
+            CuttingProgressPercent = 0,
+            EstimatedDurationSeconds = Math.Max(300, form.Quantity * 30),
+            TotalAmount = finalAmount,
+            CreatedByUserId = GetCurrentUserId(),
+            CreatedAt = DateTime.UtcNow,
+            IsDxfOrder = true,
+            DxfFileName = Path.GetFileName(form.File.FileName),
+            DxfStoragePath = fullPath,
+            DxfMaterialName = rule.MaterialName,
+            DxfThicknessMm = rule.ThicknessMm,
+            DxfIsFason = form.IsFason,
+            DxfQuantity = form.Quantity,
+            DxfCutLengthMeters = Math.Round(cutLengthMeters, 3),
+            DxfPiercingCount = analysis.PiercingCount,
+            DxfEstimatedWeightKg = Math.Round(weightKg, 3),
+            Notes = form.Notes?.Trim()
+        };
+
+        _db.Orders.Add(order);
+        await _db.SaveChangesAsync();
+
+        if (!isCustomer)
+        {
+            await RecalculateQueueAsync();
+            await _db.SaveChangesAsync();
+        }
+        else
+        {
+            var adminIds = await _db.Users
+                .Where(u => u.Role == UserRole.Admin && u.IsActive)
+                .Select(u => u.Id)
+                .ToListAsync();
+
+            var companyName = await _db.Companies
+                .Where(c => c.Id == targetCompanyId)
+                .Select(c => c.Name)
+                .FirstOrDefaultAsync() ?? "Müşteri";
+
+            foreach (var adminId in adminIds)
+            {
+                _db.Notifications.Add(new Notification
+                {
+                    UserId = adminId,
+                    OrderId = order.Id,
+                    Title = $"{order.OrderNo} onay bekliyor",
+                    Subtitle = $"{companyName} • İncele ve kuyruğa al",
+                    Type = "pending"
+                });
+            }
+            await _db.SaveChangesAsync();
+        }
+
+        return Ok(new
+        {
+            message = isCustomer
+                ? $"DXF sipariş talebiniz oluşturuldu ({orderNo}). Admin onayı sonrası üretim kuyruğuna alınacaktır."
+                : $"DXF sipariş oluşturuldu ve üretim kuyruğuna alındı ({orderNo}).",
+            orderId = order.Id,
+            orderNo = order.OrderNo,
+            totalAmount = order.TotalAmount
+        });
+    }
+
+    [HttpGet("{orderId:int}/dxf")]
+    public async Task<IActionResult> DownloadDxf(int orderId)
+    {
+        var order = await _db.Orders.AsNoTracking().FirstOrDefaultAsync(o => o.Id == orderId);
+        if (order == null)
+            return NotFound(new { message = "Sipariş bulunamadı." });
+
+        if (User.IsInRole("Customer"))
+        {
+            var myCompanyId = GetCurrentCompanyId();
+            if (myCompanyId == null || order.CompanyId != myCompanyId.Value)
+                return Forbid();
+        }
+
+        if (!order.IsDxfOrder || string.IsNullOrWhiteSpace(order.DxfStoragePath) || !System.IO.File.Exists(order.DxfStoragePath))
+            return NotFound(new { message = "Bu siparişe ait DXF dosyası bulunamadı." });
+
+        var bytes = await System.IO.File.ReadAllBytesAsync(order.DxfStoragePath);
+        var fileName = string.IsNullOrWhiteSpace(order.DxfFileName) ? $"{order.OrderNo}.dxf" : order.DxfFileName;
+        return File(bytes, "application/dxf", fileName);
+    }
+
     [HttpPatch("{orderId:int}/status")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> UpdateStatus(int orderId, [FromBody] UpdateOrderStatusRequest request)
@@ -283,7 +461,11 @@ public class OrdersController : ControllerBase
         if (order == null)
             return NotFound(new { message = "Sipariş bulunamadı." });
 
+        var previousStatus = order.Status;
         order.Status = request.Status;
+
+        if (request.TotalAmount.HasValue && request.TotalAmount.Value >= 0)
+            order.TotalAmount = Math.Round(request.TotalAmount.Value, 2);
 
         if (request.CuttingProgressPercent.HasValue)
             order.CuttingProgressPercent = Math.Clamp(request.CuttingProgressPercent.Value, 0, 100);
@@ -307,21 +489,44 @@ public class OrdersController : ControllerBase
         }
 
         await _db.SaveChangesAsync();
-
-        // Kuyruktaki kalan aktif siparişlerin sırasını ve tahmini bitişini yenile
         await RecalculateQueueAsync();
         await _db.SaveChangesAsync();
+
+        if (previousStatus == OrderStatus.PendingApproval && request.Status == OrderStatus.InQueue)
+        {
+            await _db.Notifications
+                .Where(n => n.OrderId == order.Id && n.Type == "pending" && !n.IsRead)
+                .ExecuteUpdateAsync(s => s.SetProperty(n => n.IsRead, true));
+
+            var customerIds = await _db.Users
+                .Where(u => u.CompanyId == order.CompanyId && u.IsActive)
+                .Select(u => u.Id)
+                .ToListAsync();
+
+            foreach (var cid in customerIds)
+            {
+                _db.Notifications.Add(new Notification
+                {
+                    UserId = cid,
+                    OrderId = order.Id,
+                    Title = $"{order.OrderNo} siparişiniz onaylandı",
+                    Subtitle = $"Üretim kuyruğuna alındı{(order.QueuePosition.HasValue ? $" (Sıra #{order.QueuePosition})" : "")}",
+                    Type = "approved"
+                });
+            }
+            await _db.SaveChangesAsync();
+        }
 
         return Ok(new
         {
             message = "Sipariş durumu güncellendi.",
             orderId = order.Id,
             status = order.Status.ToString(),
-            cuttingProgressPercent = order.CuttingProgressPercent
+            cuttingProgressPercent = order.CuttingProgressPercent,
+            totalAmount = order.TotalAmount
         });
     }
 
-    // Siparişi sil (Sadece Admin)
     [HttpDelete("{orderId:int}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int orderId)
@@ -339,8 +544,6 @@ public class OrdersController : ControllerBase
 
         _db.Orders.Remove(order);
         await _db.SaveChangesAsync();
-
-        // Silinen sipariş aktif kuyruktaysa kalanların sırasını düzelt
         await RecalculateQueueAsync();
         await _db.SaveChangesAsync();
 

@@ -149,6 +149,89 @@ namespace AdaLazerMetal.Data.Migrations
                     b.ToTable("LedgerTransactions");
                 });
 
+            modelBuilder.Entity("AdaLazerMetal.Core.MaterialPriceRule", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("CuttingPricePerMeter")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("Density")
+                        .HasColumnType("numeric");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("MaterialName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("MaterialPricePerKg")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("MinSetupFee")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("PiercingPrice")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("ScrapFactorPercent")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("ThicknessMm")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MaterialPriceRules");
+                });
+
+            modelBuilder.Entity("AdaLazerMetal.Core.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("OrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Subtitle")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Notifications");
+                });
+
             modelBuilder.Entity("AdaLazerMetal.Core.Order", b =>
                 {
                     b.Property<int>("Id")
@@ -172,11 +255,44 @@ namespace AdaLazerMetal.Data.Migrations
                     b.Property<DateTime?>("CuttingStartedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<decimal?>("DxfCutLengthMeters")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal?>("DxfEstimatedWeightKg")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("DxfFileName")
+                        .HasColumnType("text");
+
+                    b.Property<bool?>("DxfIsFason")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("DxfMaterialName")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("DxfPiercingCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("DxfQuantity")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("DxfStoragePath")
+                        .HasColumnType("text");
+
+                    b.Property<decimal?>("DxfThicknessMm")
+                        .HasColumnType("numeric");
+
                     b.Property<int>("EstimatedDurationSeconds")
                         .HasColumnType("integer");
 
                     b.Property<DateTime?>("EstimatedFinishAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDxfOrder")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
 
                     b.Property<string>("OrderNo")
                         .IsRequired()
@@ -525,6 +641,17 @@ namespace AdaLazerMetal.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("AdaLazerMetal.Core.Notification", b =>
+                {
+                    b.HasOne("AdaLazerMetal.Core.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("AdaLazerMetal.Core.Order", b =>

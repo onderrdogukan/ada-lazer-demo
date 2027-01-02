@@ -261,7 +261,8 @@
     align-items: center;
     gap: 0.75rem;
 
-    .btn-theme {
+    .btn-theme,
+    .btn-notif {
       width: 34px;
       height: 34px;
       border-radius: 7px;
@@ -274,11 +275,156 @@
       cursor: pointer;
       transition: all 0.15s ease;
 
-      &:hover {
+      &:hover,
+      &.open {
         background: #eff6ff;
         color: #2563eb;
         border-color: #bfdbfe;
       }
+    }
+  }
+}
+
+/* ===== BİLDİRİM ZİLİ & AÇILIR PANEL ===== */
+.notif-wrapper {
+  position: relative;
+}
+
+.btn-notif {
+  position: relative;
+}
+
+.notif-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 0 0 2px #ffffff;
+  box-sizing: border-box;
+}
+
+.notif-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 320px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
+  z-index: 1000;
+  overflow: hidden;
+  animation: dropdownFade 0.14s ease-out;
+}
+
+.notif-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 0.9rem;
+  color: #0f172a;
+}
+
+.notif-count-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.notif-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.75rem 1rem;
+  text-decoration: none;
+  border-bottom: 1px solid #f1f5f9;
+  transition: background 0.12s ease;
+
+  &:hover {
+    background: #f8fafc;
+  }
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.notif-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f59e0b;
+  margin-top: 0.35rem;
+  flex-shrink: 0;
+
+  &.approved {
+    background: #10b981;
+  }
+}
+
+.notif-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.notif-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.notif-subtitle {
+  font-size: 0.78rem;
+  color: #475569;
+  margin-top: 0.15rem;
+}
+
+.notif-time {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  margin-top: 0.25rem;
+}
+
+.notif-empty {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  font-size: 0.84rem;
+  color: #64748b;
+}
+
+.notif-footer {
+  border-top: 1px solid #e2e8f0;
+  padding: 0.55rem 1rem;
+  text-align: center;
+  background: #f8fafc;
+
+  a {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #2563eb;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
     }
   }
 }
@@ -443,16 +589,63 @@
     }
 
     .btn-sidebar-toggle,
-    .user-controls .btn-theme {
+    .user-controls .btn-theme,
+    .user-controls .btn-notif {
       background: rgba(255, 255, 255, 0.06);
       border-color: rgba(148, 163, 184, 0.22);
       color: #e2e8f0;
 
-      &:hover {
+      &:hover,
+      &.open {
         background: rgba(255, 255, 255, 0.12);
         color: #ffffff;
         border-color: rgba(148, 163, 184, 0.35);
       }
+    }
+  }
+
+  .notif-badge {
+    box-shadow: 0 0 0 2px #0f1f35;
+  }
+
+  .notif-dropdown {
+    background: #0f1f35;
+    border-color: rgba(148, 163, 184, 0.18);
+    box-shadow: 0 14px 36px rgba(2, 6, 23, 0.55);
+  }
+
+  .notif-header {
+    border-bottom-color: rgba(148, 163, 184, 0.16);
+    color: #f8fafc;
+  }
+
+  .notif-count-pill {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fcd34d;
+  }
+
+  .notif-item {
+    border-bottom-color: rgba(148, 163, 184, 0.12);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+  }
+
+  .notif-title {
+    color: #f8fafc;
+  }
+
+  .notif-subtitle {
+    color: #cbd5e1;
+  }
+
+  .notif-footer {
+    border-top-color: rgba(148, 163, 184, 0.16);
+    background: rgba(15, 23, 42, 0.45);
+
+    a {
+      color: #60a5fa;
     }
   }
 
@@ -563,6 +756,14 @@
 
   .topbar {
     padding: 0 1rem;
+  }
+
+  .notif-dropdown {
+    position: fixed;
+    top: 64px;
+    right: 1rem;
+    left: 1rem;
+    width: auto;
   }
 
   .main-content {
